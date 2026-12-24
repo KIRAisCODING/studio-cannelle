@@ -1,0 +1,56 @@
+import { useEffect, useState } from 'react';
+import { TAG_WORDS } from '../data/content';
+
+function getISTTime() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date());
+  const get = (t) => parts.find((x) => x.type === t).value;
+  return `${get('hour')} ${get('minute')} IST UTC/GMT+5:30`;
+}
+
+function SplitWord({ text }) {
+  return (
+    <span className="m">
+      <span className="w">
+        {[...text].map((char, idx) => (
+          <i key={idx}>{char}</i>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+export function BrandHeader() {
+  const [clock, setClock] = useState(getISTTime);
+
+  useEffect(() => {
+    setClock(getISTTime());
+    const id = setInterval(() => setClock(getISTTime()), 15000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <>
+      <div id="brand">
+        <h1 className="nm">
+          <SplitWord text="STUDIO" />
+          <span className="gap" />
+          <SplitWord text="CANNELLE" />
+        </h1>
+        <div id="meta">
+          <span id="clk">{clock}</span>
+          <span>MUMBAI</span>
+        </div>
+      </div>
+      <div id="tag" className="mono">
+        {TAG_WORDS.map((word) => (
+          <span key={word}>{word}</span>
+        ))}
+      </div>
+    </>
+  );
+}
