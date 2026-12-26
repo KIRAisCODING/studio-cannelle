@@ -1,9 +1,11 @@
+'use client';
+
 import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { PROJECTS } from '../data/projects';
-import { HORSE_DATA } from '../data/horseFrames';
+import { createHorseSequence } from './horseSequence';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,19 +22,23 @@ void main(){float asp=uRes.x/uRes.y;vec2 p=(vUv-.5)*2.;p.x*=asp;float xn=clamp(p
  col/=5.;col+=v*.16*xn*xn*vec3(sin(xn*7.+uTime),sin(xn*7.+2.1+uTime),sin(xn*7.+4.2+uTime))*.4;col=mix(col,vec3(.05),v*.3*xn*xn);
  float aC=smoothstep(cw*.5,cw*.5-.008,abs(lx)),aW=smoothstep(hv,hv-.012,abs(p.y));gl_FragColor=vec4(col,aC*aW);}`;
 
-const snap = (v) => {
+const snap = (v: number) => {
   const f = Math.floor(v);
   const x = Math.min(1, Math.max(0, (v - f - 0.35) / 0.3));
   return f + x * x * (3 - 2 * x);
 };
 
-const tri = (p) => 1 - Math.abs((p % 2) - 1);
+const tri = (p: number) => 1 - Math.abs((p % 2) - 1);
 
-export function useStudioExperience(onProjectChange) {
+export function useStudioExperience(onProjectChange: (index: number) => void) {
   useEffect(() => {
     let disposed = false;
-    const $ = (s) => document.querySelector(s);
-    const $$ = (s) => [...document.querySelectorAll(s)];
+    const $ = <T extends Element = HTMLElement>(s: string): T => {
+      const el = document.querySelector<T>(s);
+      if (!el) throw new Error(`Studio experience: missing element "${s}"`);
+      return el;
+    };
+    const $$ = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
 
     const brand = $('#brand');
     const nm = $('.nm');
@@ -41,30 +47,31 @@ export function useStudioExperience(onProjectChange) {
     const car = $('#carousel');
     const info = $('#info');
     const hit = $('.hit');
-    const tb = $('#tb');
-    const hcEl = $('#hc');
-    const htEl = $('#ht');
     const cur = $('#cur');
-    const dc = $('#dust');
-    const starImg = $('#star img');
+    const dc = $<HTMLCanvasElement>('#dust');
+    const starImg = $<HTMLImageElement>('#star img');
 
-    if (starImg) {
-      document.documentElement.style.setProperty('--st', `url("${starImg.src}")`);
-    }
+    document.documentElement.style.setProperty('--st', `url("${starImg.src}")`);
 
     /* WebGL Carousel */
     const cr = { v: 0 };
-    let cgl = null;
+    let cgl: {
+      r: THREE.WebGLRenderer;
+      sc: THREE.Scene;
+      cam: THREE.OrthographicCamera;
+      u: Record<'uPos' | 'uVel' | 'uTime', THREE.IUniform<number>>;
+      geometry: THREE.PlaneGeometry;
+      material: THREE.ShaderMaterial;
+    } | null = null;
     let lastI = -1;
     let pos = 0;
     let pv = 0;
     let vel = 0;
-    const videos = [];
-    const textures = [];
+    const videos: HTMLVideoElement[] = [];
+    const textures: THREE.VideoTexture[] = [];
 
     function initGL() {
-      const canvas = $('#cg');
-      if (!canvas) return;
+      const canvas = $<HTMLCanvasElement>('#cg');
       const renderer = new THREE.WebGLRenderer({
         canvas,
         antialias: false,
@@ -146,71 +153,23 @@ export function useStudioExperience(onProjectChange) {
         lastI = k;
         onProjectChange(k);
       }
-      if (info) {
-        info.style.opacity = Math.max(0, 1 - vel * 7);
-      }
+      info.style.opacity = String(Math.max(0, 1 - vel * 7));
     }
 
     initGL();
 
     const glTicker = () => {
-      if (!car || !hit) return;
       const o = +gsap.getProperty(car, 'opacity');
       hit.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
       if (o > 0.01) drawGL();
     };
     gsap.ticker.add(glTicker);
 
-    /* Horse frames */
-    const HI = HORSE_DATA.frames.map((frame) => {
-      const img = new Image();
-      img.src = frame.src;
-      return img;
-    });
-    const NF = HORSE_DATA.frames.length;
-    const fp = { v: 0 };
-    const hc = hcEl.getContext('2d');
-    const ht = htEl.getContext('2d');
-    let sd = 1;
-    let ls = 0;
-    let pp = 1;
-
-    const paint = (cx, k) => {
-      cx.clearRect(0, 0, HORSE_DATA.W, HORSE_DATA.H);
-      const im = HI[k];
-      if (im && im.complete && im.naturalWidth) {
-        cx.drawImage(im, HORSE_DATA.frames[k].x, HORSE_DATA.frames[k].y);
-      }
-    };
-
-    function gallop(dt, t) {
-      const lo = Math.round(0.45 * NF);
-      const hi = NF - 1;
-      let k;
-      if (t < 24) {
-        k = Math.round((fp.v / 0.8) * hi);
-        pp = 1;
-      } else {
-        pp += (dt * 30) / (hi - lo);
-        k = Math.round(lo + (hi - lo) * tri(pp));
-      }
-      k = Math.max(0, Math.min(hi, k));
-      paint(hc, k);
-      paint(ht, Math.max(0, k - 3));
-
-      const n = performance.now();
-      if (n - ls > 85) {
-        ls = n;
-        sd = (sd % 30) + 1;
-        tb.setAttribute('seed', sd);
-      }
-    }
-
     /* Timeline & layout */
     const home = { x: 0, y: 0 };
     let fs = 100;
-    let tl = null;
-    const clonedSlices = [];
+    let tl: gsap.core.Timeline | null = null;
+    const clonedSlices: HTMLElement[] = [];
     const ctx = gsap.context(() => {});
 
     function fit() {
@@ -228,28 +187,27 @@ export function useStudioExperience(onProjectChange) {
       const Y = window.innerHeight;
       const top = brand.offsetTop;
 
-      const G = (s, tx, ty) => ({
+      const G = (s: number, tx: number, ty: number) => ({
         x: X / 2 + tx + (home.x - X / 2) * s,
         y: top + ty + (home.y - top) * s,
         w: 0.66 * fs * s * (s < 1 ? 1.5 : 1),
       });
 
-      const K0 = { x: X / 2, y: Y / 2, w: X * 0.36 };
-      const K1 = { x: X * 0.955, y: Y * 0.935, w: X * 0.062 };
+      const K1 = { x: X * 0.95, y: Y * 0.935, w: Math.max(X * 0.062, 40) };
       const K2 = G(1, 0, 0);
       const K3 = { x: X * 0.2, y: Y * 0.56, w: X * 0.296 };
       const K4 = { x: X * 0.5, y: Y * 0.875, w: X * 0.073 };
       const K5 = G(0.345, 0, -0.036 * Y);
       const K6 = G(0.345, 0.32 * X, 0.085 * Y);
-      const P = (k) => ({ x: k.x, y: k.y, scale: k.w / 100 });
+      const P = (k: { x: number; y: number; w: number }) => ({ x: k.x, y: k.y, scale: k.w / 100 });
 
-      gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 0, ...P(K0) });
+      gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 0, ...P(K1) });
       gsap.to(star, { opacity: 1, duration: 1.4, delay: 0.3 });
       gsap.set('.nm .w i', { opacity: 1, yPercent: 115 });
       gsap.set('#hero .l1 span,#hero .l2 span', { opacity: 1, yPercent: 120 });
-      gsap.set('nav', { opacity: 1, yPercent: 200 });
+      gsap.set('nav', { opacity: 1, yPercent: 500 });
 
-      const gz = [];
+      const gz: { o: { m: number }; ap: () => void }[] = [];
       $$('.sv').forEach((b) => {
         const H = b.offsetHeight;
         const L = b.offsetLeft;
@@ -259,14 +217,14 @@ export function useStudioExperience(onProjectChange) {
         const r = b.getBoundingClientRect();
         const dx = K4.x - (r.left + r.width / 2);
         const dy = K4.y - r.top;
-        const st = [];
+        const st: HTMLElement[] = [];
         const cl = gsap.utils.clamp(0, 1);
 
         for (let k = 0; k < N; k++) {
-          const c = b.cloneNode(true);
+          const c = b.cloneNode(true) as HTMLElement;
           c.classList.add('gs');
           c.style.cssText = `left:${L}px;top:${T}px;clip-path:inset(${k * sh}px 0 ${Math.max(0, H - (k + 1) * sh - 1)}px 0);transform-origin:50% ${(k + 0.5) * sh}px`;
-          b.parentNode.appendChild(c);
+          b.parentElement!.appendChild(c);
           st.push(c);
           clonedSlices.push(c);
         }
@@ -274,18 +232,18 @@ export function useStudioExperience(onProjectChange) {
         const o = { m: 1 };
         const ap = () => {
           const m = o.m;
-          b.style.opacity = m <= 0.001 ? 1 : 0;
+          b.style.opacity = m <= 0.001 ? '1' : '0';
           st.forEach((c, k) => {
             const u = cl(m * 1.9 - 0.9 * (1 - (k + 0.5) / N));
             const lm = u * u * (3 - 2 * u);
-            c.style.opacity = m <= 0.001 ? 0 : 1 - cl((lm - 0.85) / 0.15);
+            c.style.opacity = String(m <= 0.001 ? 0 : 1 - cl((lm - 0.85) / 0.15));
             c.style.transform = `translate(${dx * lm}px,${(dy - (k + 0.5) * sh) * lm}px) scaleX(${1 - 0.96 * lm})`;
           });
         };
         gz.push({ o, ap });
       });
 
-      tl = gsap.timeline({
+      const timeline = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: '#scroller',
@@ -295,65 +253,55 @@ export function useStudioExperience(onProjectChange) {
         },
       });
 
-      const S = (t, d, k, e) => tl.to(star, { ...P(k), duration: d, ease: e || 'power3.inOut' }, t);
-      const pulse = (t) =>
-        tl
+      const S = (t: number, d: number, k: Parameters<typeof P>[0], e?: string) =>
+        timeline.to(star, { ...P(k), duration: d, ease: e || 'power3.inOut' }, t);
+      const pulse = (t: number) =>
+        timeline
           .to('#veil', { '--b': '28px', duration: 3, ease: 'power2.in' }, t)
           .to('#veil', { '--b': '0px', duration: 3, ease: 'power2.out' }, t + 3);
-      const bg = (c, t, cc) => {
-        tl.to('#stage', { backgroundColor: c, duration: 6 }, t).to('#cur', { '--cc': cc, duration: 6 }, t);
+      const bg = (c: string, t: number, cc: string) => {
+        timeline.to('#stage', { backgroundColor: c, duration: 6 }, t).to('#cur', { '--cc': cc, duration: 6 }, t);
         pulse(t);
       };
-      const sec = (s, a, b, f = 1) => {
-        tl.set(s, { visibility: 'visible' }, a - 0.2);
+      const sec = (s: string, a: number, b: number, f = 1) => {
+        timeline.set(s, { visibility: 'visible' }, a - 0.2);
         if (f) {
-          tl.fromTo(
+          timeline.fromTo(
             s,
             { opacity: 0, filter: 'blur(22px)' },
             { opacity: 1, filter: 'blur(0px)', duration: 3 },
             a
           ).to(s, { opacity: 0, filter: 'blur(22px)', duration: 3 }, b);
         } else {
-          tl.set(s, { opacity: 1 }, a - 0.2);
+          timeline.set(s, { opacity: 1 }, a - 0.2);
         }
-        tl.set(s, { visibility: 'hidden' }, b + 3);
+        timeline.set(s, { visibility: 'hidden' }, b + 3);
       };
 
       const WH = 'rgb(255,255,255)';
       const BK = 'rgb(5,5,5)';
 
-      /* 1 logo -> corner, ink horse appears, runs */
-      tl.to('#hint', { opacity: 0, duration: 2 }, 0);
-      S(0, 6, K1);
-      tl.fromTo(
-        '#hz',
-        { opacity: 0, scale: 1.15, yPercent: 10 },
-        { opacity: 1, scale: 1, yPercent: 0, duration: 6, ease: 'power2.out' },
-        3
-      )
-        .to(fp, { v: 0.8, duration: 15 }, 9)
-        .fromTo('#hz', { xPercent: -5 }, { xPercent: 3, duration: 15 }, 9)
-        .to('#hz', { scale: 1.08, duration: 15 }, 9)
-        .to('#hz', { scale: 0.74, yPercent: -4, duration: 6, ease: 'power2.inOut' }, 24)
-        /* 2 hero */
+      /* 1 horse runs (horseSequence.ts) */
+      timeline.to('#hint', { opacity: 0, duration: 2 }, 0);
+      /* 2 hero */
+      timeline
         .to('.nm .w i', { yPercent: 0, stagger: 0.12, duration: 5, ease: 'power3.out' }, 30);
       S(31, 7, K2, 'expo.inOut');
-      tl.to('#meta', { opacity: 1, duration: 2 }, 35)
+      timeline.to('#meta', { opacity: 1, duration: 2 }, 35)
         .to('#hero .l1 span,#hero .l2 span', { yPercent: 0, stagger: 0.8, duration: 3, ease: 'power3.out' }, 34)
         .to('nav', { yPercent: 0, duration: 4, ease: 'power3.out' }, 36)
         .to('#hero p', { opacity: 1, duration: 3 }, 37)
         /* 3 header state */
         .to(brand, { scale: 0.345, y: () => -window.innerHeight * 0.036, duration: 7, ease: 'power3.inOut' }, 48);
       S(48, 7, K5);
-      tl.to('#meta,#hero', { opacity: 0, duration: 3 }, 48)
-        .to('#hz', { opacity: 0, scale: 0.55, duration: 5 }, 49)
+      timeline.to('#meta,#hero', { opacity: 0, duration: 3 }, 48)
         .to('#tag', { opacity: 1, duration: 3 }, 53)
         .to('nav', { opacity: 0, duration: 2 }, 54);
       /* 4 red -> white : intro */
       bg('#ffffff', 55, BK);
       sec('#intro', 59, 77);
       S(58, 8, K3, 'expo.inOut');
-      tl.fromTo('#lead', { y: 60 }, { y: 0, duration: 4, ease: 'power3.out' }, 59).fromTo(
+      timeline.fromTo('#lead', { y: 60 }, { y: 0, duration: 4, ease: 'power3.out' }, 59).fromTo(
         '#lead .wd,#lead .pill',
         { rotationX: -100, y: 50, opacity: 0, transformOrigin: '50% 100%' },
         { rotationX: 0, y: 0, opacity: 1, stagger: 0.22, duration: 3.5, ease: 'back.out(1.4)' },
@@ -361,20 +309,20 @@ export function useStudioExperience(onProjectChange) {
       );
       /* 5 white -> black : carousel */
       bg('#000000', 77, WH);
-      tl.to('#brand,#tag', { color: '#fff', duration: 5 }, 77);
+      timeline.to('#brand,#tag', { color: '#fff', duration: 5 }, 77);
       S(77, 8, K4);
-      tl.fromTo('#carousel', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 6, ease: 'power3.out' }, 82)
+      timeline.fromTo('#carousel', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 6, ease: 'power3.out' }, 82)
         .fromTo(cr, { v: 0 }, { v: 3.98, duration: 26, ease: 'none' }, 82)
         .to('#wl', { opacity: 1, duration: 2 }, 85)
         .to('#wl', { opacity: 0, duration: 2 }, 102)
         .to('#carousel', { scale: 2.6, opacity: 0, duration: 5, ease: 'power3.in' }, 104);
       /* 6 services out of the logo */
       sec('#svc', 107, 131, 0);
-      tl.to('#brand,#tag', { opacity: 0, duration: 2 }, 107)
+      timeline.to('#brand,#tag', { opacity: 0, duration: 2 }, 107)
         .fromTo('#svc h2', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 3 }, 109)
         .to('#svc h2', { opacity: 0, duration: 2 }, 127);
       gz.forEach((g, i) => {
-        tl.fromTo(g.o, { m: 1 }, { m: 0, duration: 7, ease: 'power2.out', onUpdate: g.ap }, 110 + i * 0.7).to(
+        timeline.fromTo(g.o, { m: 1 }, { m: 0, duration: 7, ease: 'power2.out', onUpdate: g.ap }, 110 + i * 0.7).to(
           g.o,
           { m: 1, duration: 6, ease: 'power2.in', onUpdate: g.ap },
           125 + i * 0.4
@@ -383,15 +331,15 @@ export function useStudioExperience(onProjectChange) {
       /* 7 black -> white : referral */
       bg('#ffffff', 131, BK);
       sec('#ref', 135, 149);
-      tl.fromTo('.cpn', { y: () => window.innerHeight * 0.3, rotation: -30 }, { y: 0, rotation: -11, duration: 5, ease: 'power3.out' }, 136);
+      timeline.fromTo('.cpn', { y: () => window.innerHeight * 0.3, rotation: -30 }, { y: 0, rotation: -11, duration: 5, ease: 'power3.out' }, 136);
       /* 8 white -> red : philosophy, logo returns to the title */
       bg('#d82113', 150, BK);
-      tl.to('#brand,#tag', { opacity: 1, duration: 3 }, 151).to('#brand,#tag', { color: '#050505', duration: 4 }, 150);
+      timeline.to('#brand,#tag', { opacity: 1, duration: 3 }, 151).to('#brand,#tag', { color: '#050505', duration: 4 }, 150);
       S(151, 8, K5);
-      tl.to('nav', { opacity: 1, duration: 3 }, 155);
+      timeline.to('nav', { opacity: 1, duration: 3 }, 155);
       sec('#phil', 156, 176);
       sec('#proc', 177, 195);
-      tl.fromTo('#phil .bx', { y: 80, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.6, duration: 3, ease: 'power3.out' }, 156.5).fromTo(
+      timeline.fromTo('#phil .bx', { y: 80, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.6, duration: 3, ease: 'power3.out' }, 156.5).fromTo(
         '#proc .row',
         { x: -60, opacity: 0 },
         { x: 0, opacity: 1, stagger: 0.5, duration: 3, ease: 'power3.out' },
@@ -399,11 +347,11 @@ export function useStudioExperience(onProjectChange) {
       );
       /* 9 red -> black : enquiry */
       bg('#000000', 196, WH);
-      tl.to('#brand,#tag,nav', { opacity: 0, duration: 2 }, 196).to(star, { opacity: 0, duration: 2 }, 196);
+      timeline.to('#brand,#tag,nav', { opacity: 0, duration: 2 }, 196).to(star, { opacity: 0, duration: 2 }, 196);
       sec('#enq', 200, 213);
-      tl.fromTo('#enq .ey,#enqf>*', { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.4, duration: 3, ease: 'power3.out' }, 200.5);
+      timeline.fromTo('#enq .ey,#enqf>*', { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.4, duration: 3, ease: 'power3.out' }, 200.5);
       /* 10 footer */
-      tl.set(brand, { x: () => window.innerWidth * 0.32, y: () => window.innerHeight * 0.085 }, 199)
+      timeline.set(brand, { x: () => window.innerWidth * 0.32, y: () => window.innerHeight * 0.085 }, 199)
         .set(star, { ...P(K6) }, 199)
         .fromTo('#foot', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 6, ease: 'power3.inOut' }, 214)
         .fromTo('#foot .ph', { scale: 1.15, yPercent: 8 }, { scale: 1, yPercent: 0, duration: 10, ease: 'power2.out' }, 214)
@@ -415,8 +363,9 @@ export function useStudioExperience(onProjectChange) {
         .set('#cta', { pointerEvents: 'auto' }, 223)
         .to({}, { duration: 4 }, 224);
 
-      tl.to('#lead .wd:not(.k) .ff', { color: '#000', stagger: 0.95, duration: 3, ease: 'none' }, 69);
-      tl.shiftChildren(14, true, 77);
+      timeline.to('#lead .wd:not(.k) .ff', { color: '#000', stagger: 0.95, duration: 3, ease: 'none' }, 69);
+      timeline.shiftChildren(14, true, 77);
+      tl = timeline;
     }
 
     document.fonts.ready.then(() => {
@@ -428,32 +377,32 @@ export function useStudioExperience(onProjectChange) {
     });
 
     const W0 = window.innerWidth;
-    let resizeTimer;
+    let resizeTimer: number | undefined;
     const onResize = () => {
       if (window.innerWidth !== W0) {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => window.location.reload(), 300);
+        resizeTimer = window.setTimeout(() => window.location.reload(), 300);
       }
     };
     window.addEventListener('resize', onResize);
 
     let tm = performance.now();
+    const horse = createHorseSequence();
     const horseTicker = () => {
       const n = performance.now();
       const dt = (n - tm) / 1000;
       tm = n;
-      const t = tl ? tl.time() : 0;
-      if (t > 1 && t < 57) gallop(dt, t);
+      horse.update(tl ? tl.time() : 0, Math.min(dt, 0.1));
     };
     gsap.ticker.add(horseTicker);
 
     /* Custom cursor */
     const qx = gsap.quickTo(cur, 'x', { duration: 0.25, ease: 'power3' });
     const qy = gsap.quickTo(cur, 'y', { duration: 0.25, ease: 'power3' });
-    const onMouseMove = (e) => {
+    const onMouseMove = (e: MouseEvent) => {
       qx(e.clientX);
       qy(e.clientY);
-      const t = e.target.closest && e.target.closest('[data-c]');
+      const t = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-c]') : null;
       if (t && t.dataset.c) {
         cur.textContent = t.dataset.c;
         cur.classList.add('t');
@@ -463,7 +412,7 @@ export function useStudioExperience(onProjectChange) {
       }
     };
     window.addEventListener('mousemove', onMouseMove);
-    if (window.matchMedia('(pointer:coarse)').matches && cur) {
+    if (window.matchMedia('(pointer:coarse)').matches) {
       cur.style.display = 'none';
     }
 
@@ -476,8 +425,8 @@ export function useStudioExperience(onProjectChange) {
       ease: 'sine.inOut',
     });
 
-    const dx = dc.getContext('2d');
-    let PT = [];
+    const dx = dc.getContext('2d')!;
+    let PT: { x: number; y: number; r: number; v: number }[] = [];
     const rs = () => {
       dc.width = window.innerWidth;
       dc.height = window.innerHeight;
@@ -516,6 +465,7 @@ export function useStudioExperience(onProjectChange) {
       window.removeEventListener('mousemove', onMouseMove);
       gsap.ticker.remove(glTicker);
       gsap.ticker.remove(horseTicker);
+      horse.destroy();
       gsap.ticker.remove(dustTicker);
       footTween.kill();
       ctx.revert();

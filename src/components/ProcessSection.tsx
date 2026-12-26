@@ -1,8 +1,10 @@
+'use client';
+
 import { useState } from 'react';
 import { PROCESS_STEPS } from '../data/content';
 
 export function ProcessSection() {
-  const [activeIdx, setActiveIdx] = useState(null);
+  const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
   return (
     <section className="sec" id="proc">

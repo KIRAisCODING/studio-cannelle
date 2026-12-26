@@ -1,19 +1,10 @@
-import { ASSETS, NAV_ITEMS, openMailto } from '../data/content';
+'use client';
 
-export function FooterSection() {
-  return (
-    <section className="sec" id="foot">
-      <div
-        className="ph"
-        style={{ backgroundImage: `url(${ASSETS.footerSunset})` }}
-      />
-      <canvas id="dust" />
-    </section>
-  );
-}
+import type { MouseEvent } from 'react';
+import { NAV_ITEMS, openMailto } from '../data/content';
 
 export function Navigation() {
-  const handleCta = (e) => {
+  const handleCta = (e: MouseEvent) => {
     e.preventDefault();
     openMailto('Start a collaboration');
   };

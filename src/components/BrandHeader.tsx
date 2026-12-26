@@ -1,18 +1,21 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { TAG_WORDS } from '../data/content';
 
-function getISTTime() {
+function getISTTime(): string {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   }).formatToParts(new Date());
-  const get = (t) => parts.find((x) => x.type === t).value;
+  const get = (t: Intl.DateTimeFormatPartTypes) =>
+    parts.find((x) => x.type === t)?.value ?? '';
   return `${get('hour')} ${get('minute')} IST UTC/GMT+5:30`;
 }
 
-function SplitWord({ text }) {
+function SplitWord({ text }: { text: string }) {
   return (
     <span className="m">
       <span className="w">
@@ -25,7 +28,9 @@ function SplitWord({ text }) {
 }
 
 export function BrandHeader() {
-  const [clock, setClock] = useState(getISTTime);
+  const [clock, setClock] = useState('');
+
+  // Filled in after mount: the server's time would not match the visitor's.
 
   useEffect(() => {
     setClock(getISTTime());

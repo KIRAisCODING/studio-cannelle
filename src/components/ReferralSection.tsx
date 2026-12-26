@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+'use client';
+
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ASSETS, openMailto } from '../data/content';
 
 export function ReferralSection() {
   const [torn, setTorn] = useState(false);
-  const timerRef = useRef(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
@@ -17,7 +19,7 @@ export function ReferralSection() {
     timerRef.current = setTimeout(() => setTorn(false), 2400);
   };
 
-  const handleRefer = (e) => {
+  const handleRefer = (e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     openMailto('Referral — Studio Cannelle');
