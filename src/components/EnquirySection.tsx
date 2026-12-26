@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+'use client';
+
+import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
 import { SERVICE_OPTIONS, openMailto } from '../data/content';
 
 export function EnquirySection() {
@@ -11,7 +13,7 @@ export function EnquirySection() {
     return () => window.removeEventListener('click', close);
   }, []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const name = formData.get('name');
@@ -24,12 +26,12 @@ export function EnquirySection() {
     );
   };
 
-  const toggleDropdown = (e) => {
+  const toggleDropdown = (e: MouseEvent) => {
     e.stopPropagation();
     setDdOpen((prev) => !prev);
   };
 
-  const selectOption = (e, value) => {
+  const selectOption = (e: MouseEvent, value: string) => {
     e.stopPropagation();
     setSelectedService(value);
     setDdOpen(false);

@@ -1,6 +1,6 @@
 import { PROJECTS } from '../data/projects';
 
-export function CarouselSection({ activeIndex = 0 }) {
+export function CarouselSection({ activeIndex = 0 }: { activeIndex?: number }) {
   const active = PROJECTS[activeIndex] || PROJECTS[0];
 
   return (

@@ -2,7 +2,12 @@
 node_modules/
 
 # Production build
-dist/
+.next/
+out/
+
+# TypeScript
+next-env.d.ts
+*.tsbuildinfo
 
 # Logs
 *.log

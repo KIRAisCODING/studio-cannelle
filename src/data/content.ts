@@ -1,14 +1,14 @@
 export const EMAIL = 'hello@studiocannelle.com';
 
 export const ASSETS = {
-  star: './assets/images/star.png',
-  couponMark: './assets/images/coupon-mark.png',
-  footerSunset: './assets/images/footer-sunset.jpg',
+  star: '/assets/images/star.png',
+  couponMark: '/assets/images/coupon-mark.png',
+  footerSunset: '/assets/images/footer-sunset.jpg',
   phil: [
-    './assets/images/phil-1.jpg',
-    './assets/images/phil-2.jpg',
-    './assets/images/phil-3.jpg',
-    './assets/images/phil-4.jpg',
+    '/assets/images/phil-1.jpg',
+    '/assets/images/phil-2.jpg',
+    '/assets/images/phil-3.jpg',
+    '/assets/images/phil-4.jpg',
   ],
 };
 
@@ -19,7 +19,36 @@ export const NAV_ITEMS = ['HOME', 'WORK', 'SERVICES', 'STUDIO', 'CONTACT'];
 export const INTRO_TEXT =
   'Studio Cannelle is a Creative Agency of bold {1} creators that make you stand out and increase online presence globally with {2} cutting edge technology.';
 
-export const SERVICES = [
+export interface Service {
+  title: [string, string];
+  items: string[];
+}
+
+export interface Philosophy {
+  image: string;
+  label: string;
+  num: string;
+  title: string;
+  body: string;
+}
+
+export interface ProcessStep {
+  verb: string;
+  num: string;
+  name: string;
+  heading: string;
+  tagline: string;
+  col2: [string, string];
+  col3: string;
+}
+
+export interface ServiceOption {
+  num: string;
+  value: string;
+  meta: string;
+}
+
+export const SERVICES: Service[] = [
   {
     title: ['Brand', 'Identity'],
     items: [
@@ -58,7 +87,7 @@ export const SERVICES = [
   },
 ];
 
-export const PHILOSOPHY = [
+export const PHILOSOPHY: Philosophy[] = [
   {
     image: ASSETS.phil[0],
     label: 'une.',
@@ -89,7 +118,7 @@ export const PHILOSOPHY = [
   },
 ];
 
-export const PROCESS_STEPS = [
+export const PROCESS_STEPS: ProcessStep[] = [
   {
     verb: 'UNDERSTAND',
     num: '01.',
@@ -140,14 +169,14 @@ export const PROCESS_STEPS = [
   },
 ];
 
-export const SERVICE_OPTIONS = [
+export const SERVICE_OPTIONS: ServiceOption[] = [
   { num: '01', value: 'Brand Identity', meta: 'LOGOS · SYSTEMS · GUIDELINES' },
   { num: '02', value: 'Digital Experiences', meta: 'WEB · UI/UX · MOTION' },
   { num: '03', value: 'Creative Direction', meta: 'CAMPAIGNS · VISUALS · ART' },
   { num: '04', value: 'Something else', meta: 'TELL US THE RECIPE' },
 ];
 
-export const openMailto = (subject, body) => {
+export const openMailto = (subject: string, body?: string) => {
   window.location.href =
     'mailto:' +
     EMAIL +
