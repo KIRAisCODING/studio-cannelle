@@ -84,11 +84,18 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 #lead{perspective:900px}.wd{display:inline-block;perspective:700px}.fl{display:inline-block;position:relative;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.9,.2,1)}.ff,.bk{display:inline-block;-webkit-backface-visibility:hidden;backface-visibility:hidden}.ff{color:#a6a6a6}.wd.k .ff{color:#000}.bk{display:none}.wd.k .bk{color:var(--red)}.pill img{transition:transform .9s cubic-bezier(.2,.9,.2,1)}
 .pill{display:inline-block;width:12vw;height:4.2vw;border-radius:2.4vw;background:#d9d9d9;vertical-align:-.8vw;overflow:hidden;margin:0 .5vw}.pill img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1);opacity:.8}
 #svc h2{position:absolute;left:0;right:0;top:4.5vh;text-align:center;color:#fff;font:500 5.5vw/1.02 var(--font-inter-tight),sans-serif;letter-spacing:-.045em}
-.svs{position:absolute;left:0;right:0;top:25.5vh;height:50vh}
-.sv{position:absolute;top:0;width:22vw;height:100%;border:2px solid #7d7d7d;border-radius:3.2vw;padding:0 1.5vw 3.2vh;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;background:#000}
-.sv:nth-child(1){left:13.2vw}.sv:nth-child(2){left:38.9vw}.sv:nth-child(3){left:64.7vw}.gs{pointer-events:none;opacity:0}
-.sv h3{font:300 min(3.3vw,5.4vh)/1.1 var(--font-poppins);margin-bottom:2.4vh;padding-bottom:2.2vh;border-bottom:1px solid #aaa}
-.sv li{list-style:none;font:500 min(1.4vw,2.35vh)/1.45 var(--font-poppins);white-space:nowrap}.sv li:before{content:'▪';margin-right:.8vw;font-size:.9vw;vertical-align:.2vw}
+#svc{pointer-events:none}
+.svc-stage{position:absolute;left:0;right:0;top:19vh;bottom:4vh;display:flex;align-items:center;justify-content:center}
+.svc-media{position:absolute;left:3.2vw;top:50%;transform:translateY(-50%);width:18vw;height:clamp(130px,24vh,280px);border-radius:4px;overflow:hidden;background:#111}
+.svc-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.svc-media img.on{opacity:1;transform:scale(1)}
+.svc-list{list-style:none;width:100%;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1vh;text-align:center}
+.svc-row{pointer-events:auto;position:relative;width:100%;display:flex;justify-content:center;line-height:1.02}
+.svc-hit{background:none;border:0;padding:0;color:inherit;font:inherit;display:block;text-align:center}
+.svc-name{display:inline-block;font:800 clamp(2rem,5.6vw,7rem)/1.02 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;text-transform:uppercase;color:rgba(255,255,255,.22);transition:color .45s ease;white-space:nowrap}
+.svc-row.on .svc-name{color:#fff}
+.svc-view{position:absolute;right:4.5vw;top:50%;transform:translateY(-50%);font:500 clamp(.7rem,.95vw,1rem) var(--font-dm-mono),monospace;letter-spacing:.1em;text-transform:uppercase;color:#fff;opacity:0;transition:opacity .4s ease;white-space:nowrap;pointer-events:none}
+.svc-row.on .svc-view{opacity:.85}
 #ref{background:none;clip-path:none;z-index:30;visibility:hidden;opacity:0}
 .cpn{position:absolute;left:9vw;top:27vh;width:43vw;height:46vh;transform:rotate(-11deg)}
 .cpn>div{position:absolute;background:var(--red);color:#fff;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
@@ -142,4 +149,37 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 #hero .l1,#hero .l2{font-size:9vw}#hero .l1{left:6vw;top:25vh}#hero .l2{left:auto;right:6vw;top:31vh}
 #hero p{left:8vw;width:84vw;top:40vh;font-size:max(14px,3.8vw);line-height:1.35;text-align:left}
 #meta{font-size:max(10px,2.6vw)}nav{font-size:max(11px,3.2vw)}
+}
+/* Page wrapper lets the whole page shrink into the black frame before the enquiry form. */
+#page{position:absolute;inset:0;overflow:hidden;background:transparent;transform-origin:50% 50%;z-index:5;will-change:transform,opacity}
+#page>*,#frame>*{position:absolute}
+#frame{position:absolute;inset:0;z-index:28;visibility:hidden;opacity:0;background:#000;border-radius:28px;overflow:hidden;transform:scale(.72);transform-origin:50% 50%;pointer-events:none;will-change:transform,opacity;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 24px 80px rgba(0,0,0,.55)}
+#enqLogo{position:absolute;inset:0;z-index:1;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:0 6vw;will-change:transform}
+.lpm{font:800 100px/.9 var(--font-inter-tight),Helvetica,Arial,sans-serif;letter-spacing:-.055em;text-transform:uppercase;white-space:nowrap;color:var(--ink)}
+/* Enquiry form: centred in the frame, scrolls when the viewport is short. */
+#enq{position:absolute;inset:0;z-index:2;background:#000;visibility:hidden;opacity:0;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding:max(4vh,18px) 5vw;text-align:center;pointer-events:auto;will-change:transform,opacity;-webkit-overflow-scrolling:touch}
+#enq .enq-in{width:100%;max-width:920px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(1.6vh,3.2vh,3.6vh)}
+#enq .ey{position:static;left:auto;right:auto;top:auto;color:#fff}
+#enq #enqf{position:static;left:auto;top:auto;width:min(100%,560px);text-align:left;gap:1.5vh}
+/* Process / Philosophy headings flip in 3D on every visit (JS drives the rotation). */
+#phil .h2,#proc .h2{transform-origin:50% 100%;backface-visibility:hidden;transform-style:preserve-3d;will-change:transform}
+@media (max-width:760px){
+.svc-stage{top:15vh;bottom:3vh;flex-direction:column;gap:2.6vh}
+.svc-media{position:relative;left:auto;top:auto;transform:none;width:82vw;height:24vh;margin:0 auto;flex:none}
+.svc-name{font-size:clamp(20px,7vw,44px)}
+.svc-view{right:3vw;font-size:2.7vw;letter-spacing:.06em}
+#svc h2{font-size:6.4vw;top:3vh}
+#enq{padding:5vh 6vw}
+#enq h2{font-size:7.4vw}
+#enq .ey p{font-size:3.8vw;margin-top:1vh}
+#enq #enqf{width:100%;gap:1.2vh}
+#enq #enqf .lb,#enq #enqf label{font-size:4vw}
+#enq #enqf input,#enq #enqf .ddt{font-size:3.6vw}
+#enq #enqf button[type=submit]{font-size:3.8vw}
+.ddo{height:5.6vh}.ddo span{font-size:4vw}.ddo b,.ddo em{font-size:2.6vw}
+#enqLogo{padding:0 7vw}
+}
+@media (prefers-reduced-motion: reduce){
+#page,#frame,#enqLogo,#enq,#lead .wd,#lead .pill{will-change:auto}
+.bx,.bx img,.bx .t,.bx .t em,.row,.row .hd,.row .n,.cap,.fl,.cpn>div,.svc-media img,.svc-name,.svc-view,.ddp,.ddo,#cur{transition-duration:.01ms!important}
 }

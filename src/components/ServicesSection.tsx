@@ -1,6 +1,21 @@
+'use client';
+
+import { useState } from 'react';
 import { SERVICES } from '../data/content';
 
-export function ServicesSection() {
+interface ServicesProps {
+  /** Service highlighted by scroll progress; hover overrides it. */
+  activeIndex?: number;
+}
+
+export function ServicesSection({ activeIndex = 0 }: ServicesProps) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const active = hovered ?? activeIndex;
+
+  const goToEnquiry = () => {
+    window.dispatchEvent(new CustomEvent('studio:enquiry'));
+  };
+
   return (
     <section className="sec" id="svc">
       <h2>
@@ -8,21 +23,39 @@ export function ServicesSection() {
         <br />
         To make your brand bloom
       </h2>
-      <div className="svs">
-        {SERVICES.map((service) => (
-          <div key={service.title.join(' ')} className="sv">
-            <h3>
-              {service.title[0]}
-              <br />
-              {service.title[1]}
-            </h3>
-            <ul>
-              {service.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      <div className="svc-stage">
+        <div className="svc-media" aria-hidden="true">
+          {SERVICES.map((service, i) => (
+            <img
+              key={service.title.join(' ')}
+              src={service.image}
+              alt=""
+              className={i === active ? 'on' : undefined}
+              loading="eager"
+              decoding="async"
+            />
+          ))}
+        </div>
+        <ul className="svc-list" onMouseLeave={() => setHovered(null)}>
+          {SERVICES.map((service, i) => {
+            const label = service.title.join(' ').toUpperCase();
+            const on = i === active;
+            return (
+              <li
+                key={label}
+                className={`svc-row${on ? ' on' : ''}`}
+                onMouseEnter={() => setHovered(i)}
+              >
+                <button type="button" className="svc-hit" onClick={goToEnquiry}>
+                  <span className="svc-name">{label}</span>
+                </button>
+                <span className="svc-view" aria-hidden={!on}>
+                  View
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

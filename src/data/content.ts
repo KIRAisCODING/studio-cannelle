@@ -22,6 +22,8 @@ export const INTRO_TEXT =
 export interface Service {
   title: [string, string];
   items: string[];
+  /** Preview still. No service-specific art exists yet; these reuse project posters. */
+  image: string;
 }
 
 export interface Philosophy {
@@ -51,6 +53,7 @@ export interface ServiceOption {
 export const SERVICES: Service[] = [
   {
     title: ['Brand', 'Identity'],
+    image: '/assets/videos/01-lockin.jpg',
     items: [
       'Logo Design',
       'Identity Systems',
@@ -63,6 +66,7 @@ export const SERVICES: Service[] = [
   },
   {
     title: ['Digital', 'Experiences'],
+    image: '/assets/videos/02-shortlist.jpg',
     items: [
       'Website Design',
       'Development',
@@ -75,6 +79,7 @@ export const SERVICES: Service[] = [
   },
   {
     title: ['Creative', 'Direction'],
+    image: '/assets/videos/03-bombay-bug.jpg',
     items: [
       'Art Direction',
       'Campaign Concepts',

@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { PROJECTS } from '../data/projects';
+import { SERVICES } from '../data/content';
 import { createHorseSequence } from './horseSequence';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -28,9 +29,17 @@ const snap = (v: number) => {
   return f + x * x * (3 - 2 * x);
 };
 
-const tri = (p: number) => 1 - Math.abs((p % 2) - 1);
+/** Master timeline time shift applied to everything after the first 77 units. */
+const SHIFT = 14;
 
-export function useStudioExperience(onProjectChange: (index: number) => void) {
+/** Pre-shift timeline ranges (post-shift times are these + SHIFT). */
+const PHIL_RANGE: [number, number] = [156, 176];
+const PROC_RANGE: [number, number] = [177, 195];
+
+export function useStudioExperience(
+  onProjectChange: (index: number) => void,
+  onServiceChange: (index: number) => void
+) {
   useEffect(() => {
     let disposed = false;
     const $ = <T extends Element = HTMLElement>(s: string): T => {
@@ -50,8 +59,16 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
     const cur = $('#cur');
     const dc = $<HTMLCanvasElement>('#dust');
     const starImg = $<HTMLImageElement>('#star img');
+    const page = $('#page');
+    const frame = $('#frame');
+    const enq = $('#enq');
+    const lpm = $('.lpm');
+    const nav = $('nav');
 
     document.documentElement.style.setProperty('--st', `url("${starImg.src}")`);
+
+    const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reduce = reducedQuery.matches;
 
     /* WebGL Carousel */
     const cr = { v: 0 };
@@ -169,7 +186,6 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
     const home = { x: 0, y: 0 };
     let fs = 100;
     let tl: gsap.core.Timeline | null = null;
-    const clonedSlices: HTMLElement[] = [];
     const ctx = gsap.context(() => {});
 
     function fit() {
@@ -178,6 +194,10 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
       nm.style.fontSize = fs + 'px';
       home.x = brand.offsetLeft + nm.offsetLeft + gap.offsetLeft + gap.offsetWidth / 2;
       home.y = brand.offsetTop + nm.offsetTop + gap.offsetTop + gap.offsetHeight / 2;
+
+      // The rising logo panel inside the black frame.
+      lpm.style.fontSize = '100px';
+      lpm.style.fontSize = (100 * (window.innerWidth * 0.84)) / lpm.offsetWidth + 'px';
     }
 
     function build() {
@@ -198,6 +218,8 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
       const K3 = { x: X * 0.2, y: Y * 0.56, w: X * 0.296 };
       const K4 = { x: X * 0.5, y: Y * 0.875, w: X * 0.073 };
       const K5 = G(0.345, 0, -0.036 * Y);
+      /* Opening: the logo shrinks to the bottom-right. */
+      const KOPEN = { x: X * 0.8, y: Y * 0.862, w: K5.w };
       const K6 = G(0.345, 0.32 * X, 0.085 * Y);
       const P = (k: { x: number; y: number; w: number }) => ({ x: k.x, y: k.y, scale: k.w / 100 });
 
@@ -205,43 +227,9 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
       gsap.to(star, { opacity: 1, duration: 1.4, delay: 0.3 });
       gsap.set('.nm .w i', { opacity: 1, yPercent: 115 });
       gsap.set('#hero .l1 span,#hero .l2 span', { opacity: 1, yPercent: 120 });
-      gsap.set('nav', { opacity: 1, yPercent: 500 });
-
-      const gz: { o: { m: number }; ap: () => void }[] = [];
-      $$('.sv').forEach((b) => {
-        const H = b.offsetHeight;
-        const L = b.offsetLeft;
-        const T = b.offsetTop;
-        const N = 26;
-        const sh = H / N;
-        const r = b.getBoundingClientRect();
-        const dx = K4.x - (r.left + r.width / 2);
-        const dy = K4.y - r.top;
-        const st: HTMLElement[] = [];
-        const cl = gsap.utils.clamp(0, 1);
-
-        for (let k = 0; k < N; k++) {
-          const c = b.cloneNode(true) as HTMLElement;
-          c.classList.add('gs');
-          c.style.cssText = `left:${L}px;top:${T}px;clip-path:inset(${k * sh}px 0 ${Math.max(0, H - (k + 1) * sh - 1)}px 0);transform-origin:50% ${(k + 0.5) * sh}px`;
-          b.parentElement!.appendChild(c);
-          st.push(c);
-          clonedSlices.push(c);
-        }
-
-        const o = { m: 1 };
-        const ap = () => {
-          const m = o.m;
-          b.style.opacity = m <= 0.001 ? '1' : '0';
-          st.forEach((c, k) => {
-            const u = cl(m * 1.9 - 0.9 * (1 - (k + 0.5) / N));
-            const lm = u * u * (3 - 2 * u);
-            c.style.opacity = String(m <= 0.001 ? 0 : 1 - cl((lm - 0.85) / 0.15));
-            c.style.transform = `translate(${dx * lm}px,${(dy - (k + 0.5) * sh) * lm}px) scaleX(${1 - 0.96 * lm})`;
-          });
-        };
-        gz.push({ o, ap });
-      });
+      gsap.set(nav, { opacity: 1, yPercent: 500 });
+      /* Flip targets hidden edge-on until their section is entered. */
+      gsap.set('#phil .h2,#proc .h2', { rotationX: -90, transformOrigin: '50% 100%' });
 
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
@@ -291,9 +279,19 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
         .to('#hero .l1 span,#hero .l2 span', { yPercent: 0, stagger: 0.8, duration: 3, ease: 'power3.out' }, 34)
         .to('nav', { yPercent: 0, duration: 4, ease: 'power3.out' }, 36)
         .to('#hero p', { opacity: 1, duration: 3 }, 37)
-        /* 3 header state */
-        .to(brand, { scale: 0.345, y: () => -window.innerHeight * 0.036, duration: 7, ease: 'power3.inOut' }, 48);
-      S(48, 7, K5);
+        /* 3 header state: logo shrinks to bottom-right (reverses with scroll) */
+        .to(
+          brand,
+          {
+            scale: 0.345,
+            x: KOPEN.x - (brand.offsetLeft + brand.offsetWidth / 2),
+            y: KOPEN.y - (brand.offsetTop + (nm.offsetHeight * 0.345) / 2),
+            duration: 7,
+            ease: 'power3.inOut',
+          },
+          48
+        );
+      S(48, 7, KOPEN);
       timeline.to('#meta,#hero', { opacity: 0, duration: 3 }, 48)
         .to('#tag', { opacity: 1, duration: 3 }, 53)
         .to('nav', { opacity: 0, duration: 2 }, 54);
@@ -316,18 +314,24 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
         .to('#wl', { opacity: 1, duration: 2 }, 85)
         .to('#wl', { opacity: 0, duration: 2 }, 102)
         .to('#carousel', { scale: 2.6, opacity: 0, duration: 5, ease: 'power3.in' }, 104);
-      /* 6 services out of the logo */
+      /* 6 services: centred list, scroll highlights one */
       sec('#svc', 107, 131, 0);
       timeline.to('#brand,#tag', { opacity: 0, duration: 2 }, 107)
         .fromTo('#svc h2', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 3 }, 109)
         .to('#svc h2', { opacity: 0, duration: 2 }, 127);
-      gz.forEach((g, i) => {
-        timeline.fromTo(g.o, { m: 1 }, { m: 0, duration: 7, ease: 'power2.out', onUpdate: g.ap }, 110 + i * 0.7).to(
-          g.o,
-          { m: 1, duration: 6, ease: 'power2.in', onUpdate: g.ap },
-          125 + i * 0.4
-        );
-      });
+      const svcState = { i: 0 };
+      timeline.to(
+        svcState,
+        {
+          i: SERVICES.length,
+          duration: 16,
+          ease: 'none',
+          onUpdate: () => {
+            onServiceChange(Math.min(SERVICES.length - 1, Math.floor(svcState.i)));
+          },
+        },
+        110
+      );
       /* 7 black -> white : referral */
       bg('#ffffff', 131, BK);
       sec('#ref', 135, 149);
@@ -335,28 +339,51 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
       /* 8 white -> red : philosophy, logo returns to the title */
       bg('#d82113', 150, BK);
       timeline.to('#brand,#tag', { opacity: 1, duration: 3 }, 151).to('#brand,#tag', { color: '#050505', duration: 4 }, 150);
+      timeline.set(brand, { x: 0, y: () => -window.innerHeight * 0.036 }, 148);
       S(151, 8, K5);
       timeline.to('nav', { opacity: 1, duration: 3 }, 155);
       sec('#phil', 156, 176);
-      sec('#proc', 177, 195);
+      /* Process stays fully visible while the page shrinks. */
+      timeline.set('#proc', { visibility: 'visible', opacity: 1 }, 176.8)
+        .set('#proc', { visibility: 'hidden' }, 199.2);
       timeline.fromTo('#phil .bx', { y: 80, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.6, duration: 3, ease: 'power3.out' }, 156.5).fromTo(
         '#proc .row',
         { x: -60, opacity: 0 },
         { x: 0, opacity: 1, stagger: 0.5, duration: 3, ease: 'power3.out' },
         177.5
       );
-      /* 9 red -> black : enquiry */
-      bg('#000000', 196, WH);
-      timeline.to('#brand,#tag,nav', { opacity: 0, duration: 2 }, 196).to(star, { opacity: 0, duration: 2 }, 196);
-      sec('#enq', 200, 213);
-      timeline.fromTo('#enq .ey,#enqf>*', { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.4, duration: 3, ease: 'power3.out' }, 200.5);
+      /* 9 red -> black : Process → Enquiry transition
+         page shrinks into a black frame, logo panel rises, form slides up, frame fills the screen */
+      timeline.set('#page', { backgroundColor: '#d82113' }, 191.5)
+        .set('#stage', { backgroundColor: '#000000' }, 192)
+        .to('#cur', { '--cc': WH, duration: 3 }, 192)
+        .to('#page', { scale: 0.72, borderRadius: '28px', duration: 5, ease: 'power3.inOut' }, 192.2)
+        .to('#brand,#tag,nav', { opacity: 0, duration: 2 }, 192.2)
+        .to(star, { opacity: 0, duration: 2 }, 192.2)
+        .to('#page', { opacity: 0, duration: 1.6, ease: 'power1.in' }, 196.6)
+        .set('#page', { visibility: 'hidden' }, 198.4)
+        .set('#frame', { visibility: 'visible' }, 196.9)
+        .to('#frame', { opacity: 1, duration: 1.5, ease: 'power1.inOut' }, 197.0)
+        .fromTo('#enqLogo', { yPercent: 112 }, { yPercent: 0, duration: 4, ease: 'power3.out' }, 198.0)
+        .set('#enq', { visibility: 'visible', opacity: 1 }, 201)
+        .to('#enqLogo', { yPercent: -112, duration: 3.8, ease: 'power3.inOut' }, 201.8)
+        .fromTo('#enq', { yPercent: 100 }, { yPercent: 0, duration: 4.4, ease: 'power3.out' }, 201.8)
+        .to('#frame', { scale: 1, borderRadius: '0px', duration: 5, ease: 'power3.inOut' }, 206)
+        .to('#enq', { opacity: 0, duration: 2 }, 213.8)
+        .set('#enq', { visibility: 'hidden' }, 216);
+      timeline.fromTo(
+        '#enq .ey,#enqf>*',
+        { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, stagger: 0.4, duration: 3, ease: 'power3.out' },
+        202
+      );
       /* 10 footer */
       timeline.set(brand, { x: () => window.innerWidth * 0.32, y: () => window.innerHeight * 0.085 }, 199)
         .set(star, { ...P(K6) }, 199)
         .fromTo('#foot', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 6, ease: 'power3.inOut' }, 214)
         .fromTo('#foot .ph', { scale: 1.15, yPercent: 8 }, { scale: 1, yPercent: 0, duration: 10, ease: 'power2.out' }, 214)
         .set('#foot', { pointerEvents: 'auto' }, 220)
-        .set('nav', { y: () => -(window.innerHeight * 0.915 - $('nav').offsetHeight) }, 217)
+        .set(nav, { y: () => -(window.innerHeight * 0.915 - nav.offsetHeight) }, 217)
         .to('#brand,nav', { opacity: 1, duration: 3 }, 218)
         .to(star, { opacity: 1, duration: 3 }, 218)
         .to('#cta', { opacity: 1, duration: 3 }, 222)
@@ -364,17 +391,163 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
         .to({}, { duration: 4 }, 224);
 
       timeline.to('#lead .wd:not(.k) .ff', { color: '#000', stagger: 0.95, duration: 3, ease: 'none' }, 69);
-      timeline.shiftChildren(14, true, 77);
+      timeline.shiftChildren(SHIFT, true, 77);
+      tl = timeline;
+    }
+
+    /* Reduced motion: the same scroll sequence, opacity fades only, horse still. */
+    function buildReduced() {
+      if (disposed) return;
+      fit();
+      const timeline = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: '#scroller',
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1.1,
+        },
+      });
+      const WH = 'rgb(255,255,255)';
+      const BK = 'rgb(5,5,5)';
+
+      gsap.set('#phil .h2,#proc .h2', { rotationX: 0 });
+      gsap.set(star, { opacity: 0 });
+      gsap.set(nav, { opacity: 0 });
+      gsap.set('#hero', { opacity: 0 });
+      gsap.set('.nm .w i', { opacity: 1, yPercent: 0 });
+      gsap.set('#hero .l1 span,#hero .l2 span', { opacity: 1 });
+      gsap.set('#hero p', { opacity: 1 });
+      gsap.set('#meta', { opacity: 0 });
+      gsap.set('#tag', { opacity: 0 });
+      gsap.set('#enqLogo', { display: 'none' });
+      gsap.set(frame, { opacity: 1, background: 'transparent', scale: 1, borderRadius: '0px' });
+      gsap.set(enq, { opacity: 0 });
+      gsap.set('#foot', { clipPath: 'none', opacity: 0, visibility: 'visible' });
+
+      const show = (s: string, a: number, b: number) => {
+        timeline.set(s, { visibility: 'visible' }, a - 0.2)
+          .to(s, { opacity: 1, duration: 2 }, a)
+          .to(s, { opacity: 0, duration: 2 }, b)
+          .set(s, { visibility: 'hidden' }, b + 2);
+      };
+
+      timeline.to('#hint', { opacity: 0, duration: 2 }, 0)
+        .to('#hero', { opacity: 1, duration: 2 }, 34)
+        .to('#hero', { opacity: 0, duration: 2 }, 48)
+        .to('#meta', { opacity: 1, duration: 2 }, 35)
+        .to('#meta', { opacity: 0, duration: 2 }, 48)
+        .to('#brand', { opacity: 0, duration: 2 }, 48)
+        .to('#tag', { opacity: 1, duration: 2 }, 53)
+        .to('#tag', { opacity: 0, duration: 2 }, 77)
+        .to(nav, { opacity: 1, duration: 2 }, 36)
+        .to(nav, { opacity: 0, duration: 2 }, 54);
+
+      timeline.to('#stage', { backgroundColor: '#ffffff', duration: 3 }, 55)
+        .to('#cur', { '--cc': BK, duration: 3 }, 55);
+      show('#intro', 59, 77);
+
+      timeline.to('#stage', { backgroundColor: '#000000', duration: 3 }, 77)
+        .to('#cur', { '--cc': WH, duration: 3 }, 77)
+        .to('#carousel', { opacity: 1, duration: 3 }, 82)
+        .to('#carousel', { opacity: 0, duration: 3 }, 104);
+
+      show('#svc', 107, 131);
+      timeline.fromTo('#svc h2', { opacity: 0 }, { opacity: 1, duration: 2 }, 109)
+        .to('#svc h2', { opacity: 0, duration: 2 }, 127);
+      const svcState = { i: 0 };
+      timeline.to(
+        svcState,
+        {
+          i: SERVICES.length,
+          duration: 16,
+          ease: 'none',
+          onUpdate: () => {
+            onServiceChange(Math.min(SERVICES.length - 1, Math.floor(svcState.i)));
+          },
+        },
+        109
+      );
+
+      timeline.to('#stage', { backgroundColor: '#ffffff', duration: 3 }, 131)
+        .to('#cur', { '--cc': BK, duration: 3 }, 131);
+      show('#ref', 135, 149);
+
+      timeline.to('#stage', { backgroundColor: '#d82113', duration: 3 }, 150)
+        .to('#cur', { '--cc': BK, duration: 3 }, 150)
+        .to(nav, { opacity: 1, duration: 2 }, 155);
+      show('#phil', 156, 176);
+
+      timeline.set('#proc', { visibility: 'visible', opacity: 1 }, 176.8)
+        .set('#proc', { visibility: 'hidden' }, 196);
+
+      /* Process → Enquiry: fade only. */
+      timeline.to('#stage', { backgroundColor: '#000000', duration: 3 }, 192)
+        .to('#cur', { '--cc': WH, duration: 3 }, 192)
+        .to('#page', { opacity: 0, duration: 3 }, 193)
+        .set('#page', { visibility: 'hidden' }, 196)
+        .set('#enq', { visibility: 'visible' }, 200)
+        .to('#enq', { opacity: 1, duration: 3 }, 200)
+        .to('#enq', { opacity: 0, duration: 2 }, 213.5)
+        .set('#enq', { visibility: 'hidden' }, 216);
+
+      timeline.set(brand, { scale: 0.345, x: () => window.innerWidth * 0.32, y: () => window.innerHeight * 0.085 }, 199)
+        .to('#brand,#tag,nav', { opacity: 0, duration: 2 }, 192.5)
+        .to('#foot', { opacity: 1, duration: 4 }, 214)
+        .set('#foot', { pointerEvents: 'auto' }, 220)
+        .set(nav, { y: () => -(window.innerHeight * 0.915 - nav.offsetHeight) }, 217)
+        .to('#brand,nav', { opacity: 1, duration: 3 }, 218)
+        .to('#cta', { opacity: 1, duration: 3 }, 222)
+        .set('#cta', { pointerEvents: 'auto' }, 223)
+        .to({}, { duration: 4 }, 224);
+
+      timeline.shiftChildren(SHIFT, true, 77);
       tl = timeline;
     }
 
     document.fonts.ready.then(() => {
       if (disposed) return;
       ctx.add(() => {
-        build();
+        if (reduce) buildReduced();
+        else build();
       });
       ScrollTrigger.refresh();
     });
+
+    /* "Process" / "Philosophy" 3D flip: X -90° → 0°, 0.8s, re-armed every visit. */
+    const flipEls = $$('#phil .h2,#proc .h2');
+    const flipRanges: [number, number][] = [
+      [PHIL_RANGE[0] + SHIFT, PHIL_RANGE[1] + SHIFT],
+      [PROC_RANGE[0] + SHIFT, PROC_RANGE[1] + SHIFT],
+    ];
+    const flipped = [false, false];
+    const flipTicker = () => {
+      if (!tl || reduce) return;
+      const t = tl.time();
+      flipRanges.forEach(([a, b], i) => {
+        const el = flipEls[i];
+        if (!el) return;
+        if (t >= a && t <= b && !flipped[i]) {
+          flipped[i] = true;
+          gsap.fromTo(
+            el,
+            { rotationX: -90 },
+            {
+              rotationX: 0,
+              duration: 0.8,
+              ease: 'power3.out',
+              transformPerspective: 900,
+              transformOrigin: '50% 100%',
+              overwrite: 'auto',
+            }
+          );
+        } else if ((t < a - 1 || t > b + 1) && flipped[i]) {
+          flipped[i] = false;
+          gsap.set(el, { rotationX: -90 });
+        }
+      });
+    };
+    gsap.ticker.add(flipTicker);
 
     const W0 = window.innerWidth;
     let resizeTimer: number | undefined;
@@ -385,6 +558,23 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
       }
     };
     window.addEventListener('resize', onResize);
+
+    const onMotionPref = () => window.location.reload();
+    reducedQuery.addEventListener('change', onMotionPref);
+
+    /* "View" in the service list scrolls to the enquiry form. */
+    const onGotoEnquiry = () => {
+      if (!tl) return;
+      const d = tl.duration();
+      if (!d) return;
+      const targetTime = 209 + SHIFT;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo({
+        top: Math.min(1, targetTime / d) * max,
+        behavior: reduce ? 'auto' : 'smooth',
+      });
+    };
+    window.addEventListener('studio:enquiry', onGotoEnquiry);
 
     const horse = createHorseSequence();
     const horseTicker = () => horse.update(tl ? tl.time() : 0);
@@ -410,14 +600,17 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
       cur.style.display = 'none';
     }
 
-    /* Footer drift & dust particles */
-    const footTween = gsap.to('#foot .ph', {
-      backgroundPositionX: '58%',
-      duration: 9,
-      yoyo: true,
-      repeat: -1,
-      ease: 'sine.inOut',
-    });
+    /* Footer drift & dust particles (decorative motion, skipped when motion is reduced) */
+    let footTween: gsap.core.Tween | null = null;
+    if (!reduce) {
+      footTween = gsap.to('#foot .ph', {
+        backgroundPositionX: '58%',
+        duration: 9,
+        yoyo: true,
+        repeat: -1,
+        ease: 'sine.inOut',
+      });
+    }
 
     const dx = dc.getContext('2d')!;
     let PT: { x: number; y: number; r: number; v: number }[] = [];
@@ -434,7 +627,7 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
     rs();
 
     const dustTicker = () => {
-      if (!tl || tl.time() < 228) return;
+      if (reduce || !tl || tl.time() < 228) return;
       dx.clearRect(0, 0, dc.width, dc.height);
       dx.fillStyle = '#ff9a4a';
       dx.globalAlpha = 0.5;
@@ -457,21 +650,20 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
       clearTimeout(resizeTimer);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('studio:enquiry', onGotoEnquiry);
+      reducedQuery.removeEventListener('change', onMotionPref);
       gsap.ticker.remove(glTicker);
       gsap.ticker.remove(horseTicker);
+      gsap.ticker.remove(flipTicker);
       horse.destroy();
       gsap.ticker.remove(dustTicker);
-      footTween.kill();
+      if (footTween) footTween.kill();
       ctx.revert();
       if (tl) {
         if (tl.scrollTrigger) tl.scrollTrigger.kill();
         tl.kill();
       }
       ScrollTrigger.getAll().forEach((st) => st.kill());
-      clonedSlices.forEach((node) => node.remove());
-      $$('.sv').forEach((b) => {
-        b.style.opacity = '';
-      });
       videos.forEach((v) => {
         v.pause();
         v.removeAttribute('src');
@@ -484,5 +676,5 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
         cgl.r.dispose();
       }
     };
-  }, [onProjectChange]);
+  }, [onProjectChange, onServiceChange]);
 }
