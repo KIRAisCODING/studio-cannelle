@@ -1,137 +1,148 @@
 /**
- * Moves the horse through the opening red section. Every value is a continuous
- * function of the (already smoothed) timeline time, so scrolling back retraces
- * the same path. Only the motion trail also depends on scroll speed.
+ * The horse in the opening red section, as two systems fed by the same scroll
+ * progress: `gait` picks the video frame and `travel` places the horse on screen.
+ * Both are pure functions of the (already smoothed) timeline time, so scrolling
+ * back retraces the same path and stopping settles on one frame.
  */
+import { FIRST_FRAME, FRAME_COUNT, FRAME_HEIGHT, FRAME_WIDTH, loadFrames } from './horseFrames';
 
 /** Timeline time at which the page starts turning white. */
 const END = 55;
 
-// Geometry printed by scripts/extract-horse.py.
-const ASPECT = 2.0833; // width / height of the layers
-const CENTRE_X = 0.5553; // horse centre, as a fraction of layer width
-const GROUND_Y = 0.9627; // ground line, as a fraction of layer height
-const FRAME_SHARE = 0.6149; // layer width / width of the reference frame
+// Where the horse sits inside a frame, as fractions of the frame.
+const CENTRE_X = 0.571; // middle of the horse, nose to tail
+const GROUND_Y = 0.91; // the hooves' ground line
+const LENGTH = 0.745; // nose to tail / frame width
+const HEIGHT = 0.61; // mane above ground / nose to tail
 
-const STRIDES = 9;
+/** Gallop cycles over the section, and the extra ones as it breaks away. */
+const STRIDES = 8;
+const BREAKAWAY = 1.5;
+/** Frame (within the cycle) at which the hind legs drive hardest. */
+const DRIVE_FRAME = 5;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ramp = (from: number, to: number, v: number) => {
   const x = clamp((v - from) / (to - from));
   return x * x * (3 - 2 * x);
 };
+const exitAt = (p: number) => clamp((p - 0.8) / 0.2) ** 2;
+
+/** Gallop cycles completed at progress p. */
+const gait = (p: number) => p * STRIDES + exitAt(p) * BREAKAWAY;
+
+interface Viewport {
+  vw: number;
+  vh: number;
+  /** Width of the frame on screen at scale 1. */
+  width: number;
+  /** Ground line once the title has arrived, as a fraction of the height. */
+  ground: number;
+}
+
+/** Screen position of the horse's ground point, and its perspective scale. */
+function travel(p: number, cycles: number, still: boolean, { vw, vh, width, ground }: Viewport) {
+  const portrait = vw < vh;
+  // A still horse rests mid-screen.
+  const at = still ? 0.6 : p;
+  const rise = ramp(0, 0.55, at);
+  const exit = still ? 0 : exitAt(p);
+
+  const scale = 0.9 + 0.1 * rise + 0.1 * exit;
+  const from = portrait ? 0.9 : 0.93;
+  const y = vh * (from + (ground - from) * rise);
+
+  const [start, cruise] = portrait ? [0.42, 0.18] : [0.31, 0.29];
+  const steady = vw * (start + cruise * at);
+  // Far enough right that the whole frame has left the screen.
+  const gone = vw + CENTRE_X * width * scale + 4;
+  // It gains ground while the hind legs push and eases off in between.
+  const push = still
+    ? 0
+    : Math.sin((cycles + (FIRST_FRAME - DRIVE_FRAME) / FRAME_COUNT) * Math.PI * 2) * vw * 0.004;
+
+  return { x: steady + (gone - steady) * exit + push * (1 - exit), y, scale };
+}
 
 export function createHorseSequence() {
-  const find = <T extends HTMLElement>(s: string): T => {
-    const el = document.querySelector<T>(s);
-    if (!el) throw new Error(`Horse sequence: missing element "${s}"`);
-    return el;
-  };
-  const root = find('#horse');
-  const sky = find('#horse .hr-sky');
-  const body = find('#horse .hr-body');
-  const shadow = find('#horse .hr-shadow');
-  const trail = find('#horse .hr-trail');
+  const root = document.querySelector<HTMLElement>('#horse');
+  const canvas = root?.querySelector('canvas');
+  const context = canvas?.getContext('2d');
+  if (!root || !canvas || !context) throw new Error('Horse sequence: missing "#horse canvas"');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let vw = 0;
-  let vh = 0;
-  let width = 0;
-  let portrait = false;
-  let lastP: number | null = null;
-  let blur = 0;
-  let dirty = true;
+  const view: Viewport = { vw: 0, vh: 0, width: 0, ground: 0 };
+  let progress = 0;
+  let drawn = -1;
 
   function resize() {
-    vw = root.clientWidth;
-    vh = root.clientHeight;
-    portrait = vw < vh;
-    // Landscape follows the reference frame, but on wide, short screens shrinks to
-    // fit under the title (which scales with width). Portrait is enlarged.
-    const underTitle = (0.775 * vh - (0.08 * vh + 0.14 * vw)) / 0.47;
-    width = portrait ? vw * 1.1 : Math.max(vw * 0.4, Math.min(vw * FRAME_SHARE, underTitle));
-    for (const el of [body, shadow]) {
-      el.style.width = `${width}px`;
-      el.style.height = `${width / ASPECT}px`;
-      el.style.transformOrigin = `${CENTRE_X * 100}% ${GROUND_Y * 100}%`;
-    }
-    dirty = true;
+    view.vw = root!.clientWidth;
+    view.vh = root!.clientHeight;
+    const { vw, vh } = view;
+    const portrait = vw < vh;
+    // Landscape: as long as fits under the title, which scales with the width. On
+    // wide, short screens it stops shrinking and stands lower instead.
+    const title = 0.08 * vh + 0.14 * vw;
+    const underTitle = (0.8 * vh - title) / HEIGHT;
+    const length = portrait ? vw * 0.86 : Math.max(vw * 0.34, Math.min(vw * 0.47, underTitle));
+    view.ground = portrait ? 0.81 : Math.min(0.9, Math.max(0.8, (title + length * HEIGHT) / vh));
+    view.width = length / LENGTH;
+    canvas!.style.width = `${view.width}px`;
+    canvas!.style.height = `${(view.width * FRAME_HEIGHT) / FRAME_WIDTH}px`;
+    canvas!.style.transformOrigin = `${CENTRE_X * 100}% ${GROUND_Y * 100}%`;
   }
 
-  /** Puts the layer's ground point at (x, y) on screen. */
-  const place = (x: number, y: number) =>
-    `translate3d(${x - CENTRE_X * width}px, ${y - (GROUND_Y * width) / ASPECT}px, 0)`;
-
-  function draw(p: number) {
+  function render() {
+    const p = progress;
     const still = reduced.matches;
-    // A still horse rests where the second reference has it.
-    const at = still ? 0.5 : p;
-    const rise = ramp(0, 0.5, at);
-    const exit = still ? 0 : clamp((p - 0.8) / 0.2) ** 3;
+    const cycles = still ? 0 : gait(p);
 
-    const startY = portrait ? 0.9 : 0.978;
-    const heroY = portrait ? 0.8 : 0.749;
-    // Ease a little lower as the title arrives, so the mane clears the clock under it.
-    const clear = portrait ? 0 : 0.035 * ramp(0.52, 0.7, at);
-    const ground = vh * (startY + (heroY - startY) * rise - 0.012 * at + clear);
+    const wanted = (FIRST_FRAME + Math.round(cycles * FRAME_COUNT)) % FRAME_COUNT;
+    const frame = frames.nearest(wanted);
+    if (frame && frame.index !== drawn) {
+      context!.clearRect(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
+      context!.drawImage(frame.bitmap!, 0, 0);
+      drawn = frame.index;
+      canvas!.dataset.frame = String(drawn);
+      root!.classList.add('ready');
+    }
 
-    const scale = 1 + (portrait ? 0.4 : 1) * (0.03 * rise + 0.03 * at) + 0.08 * exit;
-    const forward = 0.494 + (portrait ? 0.008 : 0.009) * rise + (portrait ? 0.012 : 0.025) * at;
-    // Far enough right that the whole layer has left the screen.
-    const gone = 1 + (CENTRE_X * width * scale) / vw + 0.02;
-    const x = vw * (forward + (gone - forward) * exit);
+    const { x, y, scale } = travel(p, cycles, still, view);
+    const height = (view.width * FRAME_HEIGHT) / FRAME_WIDTH;
+    canvas!.style.transform = `translate3d(${x - CENTRE_X * view.width}px, ${
+      y - GROUND_Y * height
+    }px, 0) scale(${scale})`;
 
-    // Stride rhythm follows distance scrolled, so it rests when scrolling rests.
-    const envelope = still ? 0 : ramp(0, 0.08, p) * (1 - exit);
-    const phase = p * STRIDES * Math.PI * 2;
-    const lift = Math.sin(phase) * envelope;
-    const height = width / ASPECT;
-
-    body.style.transform = `${place(x, ground - lift * height * 0.02)} rotate(${-Math.cos(phase) * envelope * 0.35}deg) scale(${scale})`;
-    shadow.style.transform = `${place(x, ground)} scale(${scale * (1 - 0.025 * lift)}, ${scale})`;
-    sky.style.opacity = String(1 - ramp(0, 0.5, p));
-    root.style.visibility = p >= 1 && !still ? 'hidden' : 'visible';
+    root!.style.visibility = p >= 1 && !still ? 'hidden' : 'visible';
     // Without motion there is no run-off, so the horse fades with the header.
-    const fade = still ? 1 - ramp(0.82, 0.98, p) : 1;
-    body.style.opacity = String(fade);
-    shadow.style.opacity = String(fade * (0.92 - 0.08 * lift));
+    canvas!.style.opacity = String(still ? 1 - ramp(0.82, 0.98, p) : 1);
   }
 
-  /** @param time timeline time; @param dt seconds since the previous frame */
-  function update(time: number, dt: number) {
+  /** @param time timeline time */
+  function update(time: number) {
     const p = clamp(time / END);
-    const speed = lastP === null || dt <= 0 ? 0 : Math.abs(p - lastP) / dt;
-    const target = reduced.matches ? 0 : clamp((speed - 0.015) / 0.35);
-    let next = blur + (target - blur) * (1 - Math.exp(-dt * 9));
-    if (next < 0.004) next = 0;
-
-    if (next !== blur) {
-      blur = next;
-      trail.style.opacity = String(blur * 0.7);
-      trail.style.transform = `translate3d(${-blur * 2.5}%, 0, 0)`;
-    }
-    if (dirty || p !== lastP) {
-      draw(p);
-      dirty = false;
-    }
-    lastP = p;
+    if (p === progress) return;
+    progress = p;
+    render();
   }
 
-  const onPreference = () => {
-    dirty = true;
+  const onChange = () => {
+    resize();
+    render();
   };
 
   resize();
-  update(0, 0);
-  root.classList.add('ready');
-  window.addEventListener('resize', resize);
-  reduced.addEventListener('change', onPreference);
+  const frames = loadFrames(() => render());
+  render();
+  window.addEventListener('resize', onChange);
+  reduced.addEventListener('change', onChange);
 
   return {
     update,
     destroy() {
-      window.removeEventListener('resize', resize);
-      reduced.removeEventListener('change', onPreference);
+      window.removeEventListener('resize', onChange);
+      reduced.removeEventListener('change', onChange);
+      frames.dispose();
       root.classList.remove('ready');
     },
   };

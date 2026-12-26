@@ -386,14 +386,8 @@ export function useStudioExperience(onProjectChange: (index: number) => void) {
     };
     window.addEventListener('resize', onResize);
 
-    let tm = performance.now();
     const horse = createHorseSequence();
-    const horseTicker = () => {
-      const n = performance.now();
-      const dt = (n - tm) / 1000;
-      tm = n;
-      horse.update(tl ? tl.time() : 0, Math.min(dt, 0.1));
-    };
+    const horseTicker = () => horse.update(tl ? tl.time() : 0);
     gsap.ticker.add(horseTicker);
 
     /* Custom cursor */
