@@ -41,10 +41,15 @@ export function Stage() {
         <div id="hint">SCROLL ↓</div>
       </div>
       <BrandHeader />
-      {/* Black frame: enquiry form slides up, then the frame fills the screen. */}
+      {/* Window for Process → Enquiry: a dark panel, then the form, rise inside it. */}
       <div id="frame">
+        <div id="enqWipe" aria-hidden="true">
+          <img src={ASSETS.star} alt="" />
+        </div>
         <EnquirySection />
       </div>
+      <i className="xmark" aria-hidden="true" />
+      <i className="xmark" aria-hidden="true" />
       <FooterSection />
       <Navigation />
       <div id="veil" style={{ '--b': '0px' } as CSSProperties} />

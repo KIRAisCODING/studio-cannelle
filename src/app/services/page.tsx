@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { SERVICES, TAG_WORDS } from '../../data/content';
+import { ASSETS, SERVICES, TAG_WORDS } from '../../data/content';
 
 export const metadata: Metadata = { title: 'Services — Studio Cannelle' };
 
@@ -8,7 +8,11 @@ export default function ServicesPage() {
     <main className="svcp">
       <header>
         <a className="wordmark" href="/">
-          STUDIO CANNELLE
+          STUDIO
+          <span className="gap">
+            <img src={ASSETS.star} alt="" />
+          </span>
+          CANNELLE
         </a>
         <div className="tags">
           {TAG_WORDS.map((word) => (
