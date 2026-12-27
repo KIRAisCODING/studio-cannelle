@@ -381,12 +381,12 @@ export function useStudioExperience(
       timeline.to('#brand,#tag', { color: '#050505', duration: 5 }, 131);
       sec('#ref', 135, 149);
       timeline.fromTo('.cpn', { y: () => window.innerHeight * 0.3, rotation: -30 }, { y: 0, rotation: -11, duration: 5, ease: 'power3.out' }, 136);
-      /* 8 white -> crimson : philosophy, star returns to the title */
-      bg('#780013', 150, WH);
-      timeline.to('#brand,#tag,nav a', { color: '#f0ede5', duration: 5 }, 150)
-        /* Back to the red page and dark type before Process. */
-        .to('#brand,#tag,nav a', { color: '#050505', duration: 1 }, 176)
-        .to('#stage', { backgroundColor: '#d82113', duration: 1 }, 176)
+      /* 8 white -> red : philosophy, star returns to the title */
+      bg('#d82113', 150, WH);
+      /* The nav crosses the black horse here, so it turns light; the brand stays dark. */
+      timeline.to('nav a', { color: '#f0ede5', duration: 5 }, 150)
+        /* Back to dark before Process. */
+        .to('nav a', { color: '#050505', duration: 1 }, 176)
         .to('#cur', { '--cc': BK, duration: 1 }, 176);
       S(151, 8, K5);
       timeline.to('nav', { opacity: 1, duration: 3 }, 155);
@@ -559,9 +559,8 @@ export function useStudioExperience(
       timeline.to('#stage', { backgroundColor: '#d82113', duration: 3 }, 150)
         .to('#cur', { '--cc': WH, duration: 3 }, 150)
         .to(nav, { opacity: 1, duration: 2 }, 155)
-        .to('#brand,#tag,nav a', { color: '#f0ede5', duration: 3 }, 150)
-        .to('#brand,#tag,nav a', { color: '#050505', duration: 1 }, 176)
-        .to('#stage', { backgroundColor: '#d82113', duration: 1 }, 176);
+        .to('nav a', { color: '#f0ede5', duration: 3 }, 150)
+        .to('nav a', { color: '#050505', duration: 1 }, 176);
       show('#phil', 156, 176);
 
       timeline.set('#proc', { visibility: 'visible', opacity: 1 }, 176.8)

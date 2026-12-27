@@ -8,52 +8,25 @@ import { PHILOSOPHY_STOPS } from './stops';
 import styles from './HorsePhilosophy.module.css';
 
 const LAST = PHILOSOPHY_STOPS.length - 1;
-const STACKED = '(max-width: 760px), (max-width: 1100px) and (orientation: portrait)';
 const clamp = (v: number) => Math.max(0, Math.min(LAST, v));
 const pad = (i: number) => String(i + 1).padStart(2, '0');
 
 /**
  * Four philosophy stops around one horse. Scroll, drag, the numbers and the arrow keys all
- * move the same position; the words orbiting the horse turn with it.
+ * move the same position.
  */
 export function HorsePhilosophy() {
   const [active, setActive] = useState(0);
   const root = useRef<HTMLElement>(null);
   const horse = useRef<HorseRenderer>(null);
-  const backgrounds = useRef<(HTMLDivElement | null)[]>([]);
-  const words = useRef<(HTMLSpanElement | null)[]>([]);
   /** Position on screen, which eases toward the stop asked for. */
   const view = useRef({ at: 0 });
   const target = useRef(0);
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null);
 
   const render = useCallback(() => {
-    const el = root.current;
-    if (!el) return;
     const at = view.current.at;
     horse.current?.setProgress(at);
-    backgrounds.current.forEach((bg, i) => {
-      if (bg) bg.style.opacity = String(Math.max(0, Math.min(1, at - i + 1)));
-    });
-
-    /* The words ride a tilted ring: nearest in front of the horse, the rest behind it. */
-    const narrow = window.matchMedia(STACKED).matches;
-    const rx = el.clientWidth * (narrow ? 0.44 : 0.36);
-    const ry = el.clientHeight * (narrow ? 0.09 : 0.13);
-    words.current.forEach((word, i) => {
-      if (!word) return;
-      const angle = ((i - at) * Math.PI) / 2;
-      const depth = Math.cos(angle);
-      const x = Math.sin(angle) * rx;
-      const y = depth * ry - x * 0.1;
-      const near = (depth + 1) / 2;
-      word.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${0.45 + 0.55 * near})`;
-      /* Keep the faint words off whichever side the text is on. */
-      const behindCopy = x < 0 === (PHILOSOPHY_STOPS[Math.round(at)].side === 'left');
-      word.style.opacity = String(depth > 0.35 ? 1 : narrow || (behindCopy && depth > -0.5) ? 0 : 0.07 + 0.14 * near);
-      word.style.zIndex = depth > 0.35 ? '3' : '1';
-    });
-
     setActive(Math.round(clamp(at)));
   }, []);
 
@@ -102,13 +75,11 @@ export function HorsePhilosophy() {
     };
     window.addEventListener(PHILOSOPHY_PROGRESS, onProgress);
     window.addEventListener('keydown', onKey);
-    window.addEventListener('resize', render);
     render();
     const position = view.current;
     return () => {
       window.removeEventListener(PHILOSOPHY_PROGRESS, onProgress);
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('resize', render);
       gsap.killTweensOf(position);
     };
   }, [choose, render, turnTo]);
@@ -154,30 +125,6 @@ export function HorsePhilosophy() {
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
     >
-      {PHILOSOPHY_STOPS.map((stop, i) => (
-        <div
-          key={stop.name}
-          ref={(el) => {
-            backgrounds.current[i] = el;
-          }}
-          className={styles.background}
-          style={{ background: stop.background, opacity: i ? 0 : 1 }}
-        />
-      ))}
-
-      <div className={styles.ring} aria-hidden="true">
-        {PHILOSOPHY_STOPS.map((stop, i) => (
-          <span
-            key={stop.name}
-            ref={(el) => {
-              words.current[i] = el;
-            }}
-          >
-            {stop.name}
-          </span>
-        ))}
-      </div>
-
       <HorseSequence ref={horse} />
 
       <div aria-live="polite">
@@ -187,26 +134,17 @@ export function HorsePhilosophy() {
             className={`${styles.copy} ${stop.side === 'right' ? styles.right : ''} ${i === active ? styles.on : ''}`}
             aria-hidden={i !== active}
           >
-            <p className={styles.label}>
-              StudioCannelle / Philosophy / {pad(i)} — {stop.name}
-            </p>
-            <h2 className={styles.headline}>
-              {stop.headline.split(' ').map((word, w) => (
-                <span key={w} className={styles.clip}>
-                  <span style={{ transitionDelay: i === active ? `${0.25 + w * 0.06}s` : '0s' }}>{word}</span>
-                </span>
-              ))}
+            <p className={styles.number}>{pad(i)}</p>
+            <h2 className={styles.title}>
+              <span className={styles.clip}>
+                <span>{stop.name}</span>
+              </span>
             </h2>
             <p className={styles.description}>{stop.description}</p>
-            <p className={styles.phrase}>{stop.phrase}</p>
           </article>
         ))}
       </div>
 
-      <p className={styles.motto}>Built on instinct. Made to move.</p>
-      <p className={styles.hint} aria-hidden="true">
-        ← Drag to rotate →
-      </p>
       <div className={styles.stops} role="group" aria-label="Philosophy stops">
         {PHILOSOPHY_STOPS.map((stop, i) => (
           <button
