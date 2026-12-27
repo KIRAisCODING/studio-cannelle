@@ -3,182 +3,167 @@
 import gsap from 'gsap';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { PHILOSOPHY_PROGRESS, PHILOSOPHY_SEEK } from './events';
-import { HorseSequence, type HorseRenderer } from './HorseSequence';
+import { frameAt, stopAt } from './film';
+import { HorseFilm, type FilmHandle } from './HorseFilm';
 import { OrbitRing, type OrbitHandle } from './OrbitRing';
-import { horseOffset, PHILOSOPHY_STOPS, STACKED } from './stops';
+import { PHILOSOPHY_STOPS, STACKED } from './stops';
 import styles from './HorsePhilosophy.module.css';
 
 const LAST = PHILOSOPHY_STOPS.length - 1;
-const clamp = (v: number) => Math.max(0, Math.min(LAST, v));
+const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const pad = (i: number) => String(i + 1).padStart(2, '0');
-const smooth = (v: number, a: number, b: number) => {
-  const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Four philosophy stops around one horse. Scroll, drag, the numbers and the arrow keys all move
- * the same position, and horse, orbit and statements turn with it as one.
+ * One horse, four statements. The page's scroll position drives the clip; dragging and the
+ * numbers move that same position, so nothing can fall out of step.
  */
 export function HorsePhilosophy() {
-  const [active, setActive] = useState(0);
+  const [view, setView] = useState({ stop: 0, shown: true });
   const root = useRef<HTMLElement>(null);
-  const horse = useRef<HorseRenderer>(null);
+  const film = useRef<FilmHandle>(null);
   const orbit = useRef<OrbitHandle>(null);
   const copies = useRef<(HTMLElement | null)[]>([]);
-  /** Position on screen, which eases toward the stop asked for. */
-  const view = useRef({ at: 0 });
-  const target = useRef(0);
-  const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null);
-  /** Idle life: the orbit keeps drifting and the camera leans after the pointer. */
+  /** `target` follows the scroll exactly; `at` eases after it so frames never jump. */
+  const progress = useRef({ target: 0, at: 0 });
+  const travel = useRef<gsap.core.Tween | null>(null);
+  const drag = useRef<{ x: number; from: number } | null>(null);
   const idle = useRef({ time: 0, lean: 0, pointer: 0 });
 
   const render = useCallback(() => {
     const el = root.current;
-    if (!el) return;
-    const at = view.current.at;
+    const canvas = film.current?.canvas;
+    if (!el || !canvas) return;
+    const p = progress.current.at;
+    const still = reducedMotion();
+    const at = stopAt(p);
+    const stop = Math.round(at);
     const W = el.clientWidth;
     const H = el.clientHeight;
     const stacked = window.matchMedia(STACKED).matches;
-    const still = reducedMotion();
     const { time, lean } = idle.current;
-    const offset = stacked ? 0 : horseOffset(at) * W;
-    horse.current?.setProgress(at, {
-      offset: offset - (still ? 0 : lean * 18),
-      light: horseOffset(at) > 0 ? Math.min(1, horseOffset(at) * 12) : Math.max(-1, horseOffset(at) * 12),
-    });
 
-    /* The text keeps outside the horse's frame: its column is only as wide as the room left. */
-    let clear: DOMRect | null = null;
-    const horseHeight = H - el.querySelector<HTMLElement>(`.${styles.horse}`)!.offsetTop;
-    PHILOSOPHY_STOPS.forEach((stop, i) => {
-      const copy = copies.current[i];
-      if (!copy) return;
-      const d = at - i;
-      const opacity = 1 - smooth(Math.abs(d), 0.12, 0.55);
-      copy.style.opacity = String(opacity);
-      copy.style.visibility = opacity ? 'visible' : 'hidden';
-      copy.style.transform = still ? '' : `translate3d(0, ${(-d * 34).toFixed(1)}px, 0)`;
-      if (stacked) {
-        copy.style.width = '';
-        copy.style.left = copy.style.right = '';
-        copy.style.removeProperty('--headline');
-      } else {
-        const half = (horseHeight * stop.image.width) / stop.image.height / 2;
-        const middle = W / 2 + horseOffset(i) * W;
-        const room = (stop.side === 'left' ? middle - half : W - middle - half) - W * 0.045 - 28;
-        const width = Math.max(200, Math.min(440, room));
-        copy.style.width = `${width}px`;
-        /* On wide screens the text comes in toward the horse rather than hugging the edge. */
-        const inset = `${Math.round(W * 0.045 + Math.max(0, room - width) * 0.6)}px`;
-        copy.style.left = stop.side === 'left' ? inset : 'auto';
-        copy.style.right = stop.side === 'right' ? inset : 'auto';
-        copy.style.setProperty('--headline', `${Math.min(W * 0.03, H * 0.054, width / 7.4)}px`);
-      }
-      /* Stacked, the orbit has its own band above the text. */
-      if (!stacked && Math.abs(d) < 0.5) {
-        clear = new DOMRect(copy.offsetLeft, copy.offsetTop, copy.offsetWidth, copy.offsetHeight);
-      }
-    });
-    orbit.current?.draw(at, still ? 0 : Math.sin(time * 0.35) * 0.09 + lean * 0.14, still ? 0 : lean, clear);
-    setActive(Math.round(clamp(at)));
+    film.current!.show(still ? frameAt(PHILOSOPHY_STOPS[stop].at) : frameAt(p));
+
+    /* Frame the clip so the horse stays clear of the text: a slow pan as it turns. */
+    const header = parseFloat(document.documentElement.style.getPropertyValue('--hdr')) || H * 0.15;
+    const height = stacked ? Math.min(H * 0.45, W * 0.76) : H - header * 0.8;
+    const width = (height * 16) / 9;
+    const margin = W * 0.045;
+    const column = clamp(W * 0.26, 240, 420);
+    const placeFor = (i: number) => {
+      const s = PHILOSOPHY_STOPS[i];
+      const [from, to] = s.horse;
+      let left: number;
+      if (stacked) left = clamp(W / 2 - ((from + to) / 2) * width, W - width, 0);
+      else if (s.side === 'right') left = Math.min(0, W - margin - column - 32 - to * width);
+      else left = Math.max((W - width) / 2, margin + column + 32 - from * width);
+      return { left, centre: left + ((from + to) / 2) * width - W / 2 };
+    };
+    const lower = Math.floor(clamp(at, 0, LAST - 1));
+    const t = clamp(at - lower);
+    const a = placeFor(lower);
+    const b = placeFor(lower + 1);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    canvas.style.top = `${stacked ? header + H * 0.45 - height : H - height}px`;
+    canvas.style.transform = `translate3d(${a.left + (b.left - a.left) * t}px, 0, 0)`;
+
+    const [from, to] = PHILOSOPHY_STOPS[stop].shown;
+    const shown = p >= from && p <= to;
+    const copy = copies.current[stop];
+    const clear =
+      !stacked && shown && copy ? new DOMRect(copy.offsetLeft, copy.offsetTop, copy.offsetWidth, copy.offsetHeight) : null;
+    orbit.current?.draw(
+      at,
+      still ? 0 : Math.sin(time * 0.35) * 0.09 + lean * 0.14,
+      a.centre + (b.centre - a.centre) * t + (still ? 0 : lean * 30),
+      clear
+    );
+    setView((v) => (v.stop === stop && v.shown === shown ? v : { stop, shown }));
   }, []);
 
-  const turnTo = useCallback(
-    (stop: number) => {
-      target.current = stop;
-      if (reducedMotion()) {
-        view.current.at = stop;
-        render();
-        return;
-      }
-      gsap.to(view.current, {
-        at: stop,
-        duration: stop === LAST ? 1.8 : 1.35,
-        ease: 'power3.inOut',
-        overwrite: true,
-        onUpdate: render,
-      });
-    },
-    [render]
-  );
+  const seek = useCallback((p: number) => {
+    window.dispatchEvent(new CustomEvent(PHILOSOPHY_SEEK, { detail: clamp(p) }));
+  }, []);
 
-  /** A choice made here: turn now, and move the page to match. */
+  /** A number or arrow key: travel through the clip to that stop. */
   const choose = useCallback(
     (stop: number) => {
-      const next = clamp(stop);
-      turnTo(next);
-      window.dispatchEvent(new CustomEvent(PHILOSOPHY_SEEK, { detail: next }));
+      const to = PHILOSOPHY_STOPS[clamp(stop, 0, LAST)].at;
+      travel.current?.kill();
+      if (reducedMotion()) return seek(to);
+      const move = { p: progress.current.target };
+      travel.current = gsap.to(move, { p: to, duration: 1.4, ease: 'power2.inOut', onUpdate: () => seek(move.p) });
     },
-    [turnTo]
+    [seek]
   );
 
   useEffect(() => {
     /* The scroll timeline shows and hides the section by its inline visibility. */
     const showing = () => root.current?.style.visibility === 'visible';
     const onProgress = (e: Event) => {
-      if (drag.current) return;
-      const stop = Math.round(clamp((e as CustomEvent<number>).detail));
-      if (stop !== target.current) turnTo(stop);
+      progress.current.target = (e as CustomEvent<number>).detail;
+      /* Arriving from outside, start on the right frame rather than winding to it. */
+      if (!showing()) progress.current.at = progress.current.target;
     };
     const onKey = (e: KeyboardEvent) => {
       if (!showing() || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
       if (e.altKey || e.ctrlKey || e.metaKey || (e.target as Element).closest?.('input,textarea')) return;
       e.preventDefault();
-      choose(target.current + (e.key === 'ArrowRight' ? 1 : -1));
+      choose(Math.round(stopAt(progress.current.target)) + (e.key === 'ArrowRight' ? 1 : -1));
     };
+    /* The visitor's own scrolling always wins over a journey started by a number. */
+    const interrupt = () => travel.current?.kill();
     const tick = (_: number, delta: number) => {
-      if (!showing() || reducedMotion()) return;
-      const state = idle.current;
-      state.time += delta / 1000;
-      state.lean += (state.pointer - state.lean) * 0.04;
+      const state = progress.current;
+      if (!showing()) {
+        state.at = state.target;
+        return;
+      }
+      const gap = state.target - state.at;
+      state.at = Math.abs(gap) < 0.0005 ? state.target : state.at + gap * Math.min(1, delta / 90);
+      const life = idle.current;
+      life.time += delta / 1000;
+      life.lean += (life.pointer - life.lean) * 0.04;
       render();
     };
     window.addEventListener(PHILOSOPHY_PROGRESS, onProgress);
     window.addEventListener('keydown', onKey);
+    window.addEventListener('wheel', interrupt, { passive: true });
+    window.addEventListener('touchstart', interrupt, { passive: true });
     window.addEventListener('resize', render);
     gsap.ticker.add(tick);
     render();
-    document.fonts.ready.then(render);
-    const position = view.current;
     return () => {
       window.removeEventListener(PHILOSOPHY_PROGRESS, onProgress);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('wheel', interrupt);
+      window.removeEventListener('touchstart', interrupt);
       window.removeEventListener('resize', render);
       gsap.ticker.remove(tick);
-      gsap.killTweensOf(position);
+      travel.current?.kill();
     };
-  }, [choose, render, turnTo]);
+  }, [choose, render]);
 
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
     if (e.button !== 0 || (e.target as Element).closest('button')) return;
-    gsap.killTweensOf(view.current);
-    drag.current = { x: e.clientX, from: view.current.at, moved: false };
+    travel.current?.kill();
+    drag.current = { x: e.clientX, from: progress.current.target };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType === 'mouse') idle.current.pointer = e.clientX / e.currentTarget.clientWidth - 0.5;
     const d = drag.current;
-    if (!d) return;
-    const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 6) d.moved = true;
-    if (!d.moved) return;
-    /* A third of the width turns one stop; pulling left moves forward. */
-    view.current.at = clamp(d.from - dx / (e.currentTarget.clientWidth * 0.34));
-    render();
+    if (!d || Math.abs(e.clientX - d.x) < 4) return;
+    /* Pulling left turns forward; a width and a quarter covers the whole clip. */
+    seek(d.from - (e.clientX - d.x) / (e.currentTarget.clientWidth * 1.25));
   };
 
+  /* Letting go simply leaves the clip where it is. */
   const onPointerEnd = () => {
-    const d = drag.current;
-    if (!d) return;
     drag.current = null;
-    const travelled = view.current.at - d.from;
-    /* A short pull is enough to move on one stop. */
-    const step = Math.abs(travelled) > 0.18 ? Math.sign(travelled) * Math.max(1, Math.round(Math.abs(travelled))) : 0;
-    if (d.moved) choose(Math.round(d.from) + step);
-    else turnTo(target.current);
   };
 
   return (
@@ -193,22 +178,27 @@ export function HorsePhilosophy() {
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
     >
+      {/* The same label treatment as Process. */}
+      <div className="h2">PHILOSOPHY</div>
       <OrbitRing ref={orbit} />
-      <HorseSequence ref={horse} />
+      <HorseFilm ref={film} />
 
-      {PHILOSOPHY_STOPS.map((stop, i) => (
-        <article
-          key={stop.name}
-          ref={(node) => {
-            copies.current[i] = node;
-          }}
-          className={`${styles.copy} ${stop.side === 'right' ? styles.right : ''}`}
-          aria-hidden={i !== active}
-        >
-          <h2 className={styles.headline}>{stop.headline}</h2>
-          <p className={styles.description}>{stop.description}</p>
-        </article>
-      ))}
+      {PHILOSOPHY_STOPS.map((stop, i) => {
+        const on = view.stop === i && view.shown;
+        return (
+          <article
+            key={stop.name}
+            ref={(node) => {
+              copies.current[i] = node;
+            }}
+            className={`${styles.copy} ${stop.side === 'right' ? styles.right : ''} ${on ? styles.on : ''}`}
+            aria-hidden={!on}
+          >
+            <h2 className={styles.headline}>{stop.headline}</h2>
+            <p className={styles.description}>{stop.description}</p>
+          </article>
+        );
+      })}
 
       <div className={styles.stops} role="group" aria-label="Philosophy stops">
         {PHILOSOPHY_STOPS.map((stop, i) => (
@@ -216,8 +206,8 @@ export function HorsePhilosophy() {
             key={stop.name}
             type="button"
             data-c=""
-            className={i === active ? styles.current : undefined}
-            aria-current={i === active ? 'step' : undefined}
+            className={i === view.stop ? styles.current : undefined}
+            aria-current={i === view.stop ? 'step' : undefined}
             aria-label={`${pad(i)} ${stop.name}`}
             onClick={() => choose(i)}
           >

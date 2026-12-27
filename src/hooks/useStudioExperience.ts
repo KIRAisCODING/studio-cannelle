@@ -36,7 +36,7 @@ const snap = (v: number) => {
 /** Master timeline time shift applied to everything after the first 77 units. */
 const SHIFT = 14;
 /** Extra length given to the philosophy section so each of its four stops has room. */
-const EXTRA = 34;
+const EXTRA = 46;
 
 /** Pre-shift timeline ranges (post-shift times are these + SHIFT). */
 const PROC_RANGE: [number, number] = [177, 195];
@@ -255,7 +255,7 @@ export function useStudioExperience(
       gsap.set('#hero .l1 span,#hero .l2 span', { opacity: 1, yPercent: 120 });
       gsap.set(nav, { opacity: 1, yPercent: 500 });
       /* Flip targets hidden edge-on until their section is entered. */
-      gsap.set('#proc .h2', { rotationX: -90, transformOrigin: '50% 100%' });
+      gsap.set('#phil .h2,#proc .h2', { rotationX: -90, transformOrigin: '50% 100%' });
 
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
@@ -486,7 +486,7 @@ export function useStudioExperience(
       const WH = 'rgb(255,255,255)';
       const BK = 'rgb(5,5,5)';
 
-      gsap.set('#proc .h2', { rotationX: 0 });
+      gsap.set('#phil .h2,#proc .h2', { rotationX: 0 });
       const { K1, K2, K3, K4, K5, K6, P } = starPositions();
       gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 1, ...P(K2) });
       /* No flights: the same star fades out in one place and in at the next. */
@@ -618,58 +618,58 @@ export function useStudioExperience(
       if (window.location.hash === '#enquiry') scrollToTime(209 + EXTRA + SHIFT, 'auto');
     });
 
-    /* "Process" 3D flip: X -90° → 0°, 0.8s, re-armed every visit. */
-    const flipEl = $$('#proc .h2')[0];
-    const flipFrom = PROC_RANGE[0] + EXTRA + SHIFT;
-    const flipTo = PROC_RANGE[1] + EXTRA + SHIFT;
-    let flipped = false;
+    /* "Philosophy" / "Process" 3D flip: X -90° → 0°, 0.8s, re-armed every visit. */
+    const flipEls = $$('#phil .h2,#proc .h2');
+    const flipRanges: [number, number][] = [
+      [156 + SHIFT, 176 + EXTRA + SHIFT],
+      [PROC_RANGE[0] + EXTRA + SHIFT, PROC_RANGE[1] + EXTRA + SHIFT],
+    ];
+    const flipped = [false, false];
     const flipTicker = () => {
-      if (!tl || reduce || !flipEl) return;
+      if (!tl || reduce) return;
       const t = tl.time();
-      if (t >= flipFrom && t <= flipTo && !flipped) {
-        flipped = true;
-        gsap.fromTo(
-          flipEl,
-          { rotationX: -90 },
-          {
-            rotationX: 0,
-            duration: 0.8,
-            ease: 'power3.out',
-            transformPerspective: 900,
-            transformOrigin: '50% 100%',
-            overwrite: 'auto',
-          }
-        );
-      } else if ((t < flipFrom - 1 || t > flipTo + 1) && flipped) {
-        flipped = false;
-        gsap.set(flipEl, { rotationX: -90 });
-      }
+      flipRanges.forEach(([from, to], i) => {
+        const el = flipEls[i];
+        if (!el) return;
+        if (t >= from && t <= to && !flipped[i]) {
+          flipped[i] = true;
+          gsap.fromTo(
+            el,
+            { rotationX: -90 },
+            {
+              rotationX: 0,
+              duration: 0.8,
+              ease: 'power3.out',
+              transformPerspective: 900,
+              transformOrigin: '50% 100%',
+              overwrite: 'auto',
+            }
+          );
+        } else if ((t < from - 1 || t > to + 1) && flipped[i]) {
+          flipped[i] = false;
+          gsap.set(el, { rotationX: -90 });
+        }
+      });
     };
     gsap.ticker.add(flipTicker);
 
-    /* The philosophy stops follow the scroll position itself (not the smoothed timeline), so a
-       stop chosen in the section and the page never disagree. Each stop holds, then turns. */
-    const PHIL_KEYS: [number, number][] = [[165, 0], [171, 1], [177, 1], [183, 2], [189, 2], [197, 3]];
-    const PHIL_HOLDS = [161, 174, 186, 203];
+    /* The philosophy clip follows the scroll position itself (not the smoothed timeline), and a
+       drag or a number there scrolls the page: one value, so the two can never disagree. */
+    const PHIL_FROM = 158 + SHIFT;
+    const PHIL_TO = 174 + EXTRA + SHIFT;
+    const scrollRoom = () => document.documentElement.scrollHeight - window.innerHeight;
     let philAt = -1;
     const philTicker = () => {
       if (!tl) return;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const t = (window.scrollY / max) * tl.duration() - SHIFT;
-      let at = 0;
-      let [from, value] = PHIL_KEYS[0];
-      for (const [time, stop] of PHIL_KEYS) {
-        if (t >= time) at = stop;
-        else if (t > from) at = value + ((stop - value) * (t - from)) / (time - from);
-        [from, value] = [time, stop];
-      }
+      const t = (window.scrollY / scrollRoom()) * tl.duration();
+      const at = Math.max(0, Math.min(1, (t - PHIL_FROM) / (PHIL_TO - PHIL_FROM)));
       if (at === philAt) return;
       philAt = at;
       window.dispatchEvent(new CustomEvent(PHILOSOPHY_PROGRESS, { detail: at }));
     };
     gsap.ticker.add(philTicker);
     const onPhilSeek = (e: Event) =>
-      scrollToTime(PHIL_HOLDS[(e as CustomEvent<number>).detail] + SHIFT, 'auto');
+      scrollToTime(PHIL_FROM + (e as CustomEvent<number>).detail * (PHIL_TO - PHIL_FROM), 'auto');
     window.addEventListener(PHILOSOPHY_SEEK, onPhilSeek);
 
     const W0 = window.innerWidth;

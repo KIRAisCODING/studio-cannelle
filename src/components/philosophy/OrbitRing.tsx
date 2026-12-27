@@ -1,13 +1,13 @@
 'use client';
 
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react';
-import { horseOffset, PHILOSOPHY_STOPS, STACKED } from './stops';
+import { PHILOSOPHY_STOPS, STACKED } from './stops';
 import styles from './HorsePhilosophy.module.css';
 
 export interface OrbitHandle {
   /** `at`: position through the stops. `spin`: extra idle turn, radians. */
   /** `clear` is the text's box, in the ring's own pixels, which no title may enter. */
-  draw(at: number, spin: number, lean: number, clear: DOMRect | null): void;
+  draw(at: number, spin: number, centre: number, clear: DOMRect | null): void;
 }
 
 const QUARTER = Math.PI / 2;
@@ -26,17 +26,15 @@ export const OrbitRing = forwardRef<OrbitHandle>(function OrbitRing(_, ref) {
   const offsets = useRef<number[][]>([]);
   const last = useRef<Parameters<OrbitHandle['draw']>>([0, 0, 0, null]);
 
-  const draw: OrbitHandle['draw'] = (at, spin, lean, clear) => {
+  const draw: OrbitHandle['draw'] = (at, spin, centre, clear) => {
     const el = root.current;
     if (!el || !offsets.current.length) return;
-    last.current = [at, spin, lean, clear];
+    last.current = [at, spin, centre, clear];
     const W = el.clientWidth;
     const H = el.clientHeight;
     const narrow = window.matchMedia(STACKED).matches;
     const radius = W * (narrow ? 0.34 : 0.24);
     const depthY = H * (narrow ? 0.04 : 0.11);
-    /* The ring goes where the horse goes, and leans a little more than it, for parallax. */
-    const centre = narrow ? 0 : horseOffset(at) * W + lean * 30;
     const lower = Math.floor(Math.max(0, Math.min(PHILOSOPHY_STOPS.length - 2, at)));
     const t = at - lower;
     const roll =
