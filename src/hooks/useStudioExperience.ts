@@ -55,6 +55,7 @@ export function useStudioExperience(
     const brand = $('#brand');
     const nm = $('.nm');
     const gap = $('.gap');
+    const gapStar = $<HTMLImageElement>('.gap-star');
     const star = $('#star');
     const car = $('#carousel');
     const info = $('#info');
@@ -317,6 +318,7 @@ export function useStudioExperience(
           },
           48
         );
+      timeline.to(gapStar, { scale: 1.5, duration: 7, ease: 'power3.inOut' }, 48);
       S(48, 7, KOPEN);
       timeline.to('#meta,#hero', { opacity: 0, duration: 3 }, 48)
         .to('#hz', { opacity: 0, scale: 0.55, duration: 5 }, 49)
@@ -380,29 +382,47 @@ export function useStudioExperience(
         { x: 0, opacity: 1, stagger: 0.5, duration: 3, ease: 'power3.out' },
         177.5
       );
-      /* 9 red -> black : Process → Enquiry transition
-         page shrinks into a black frame, form slides up, frame fills the screen */
+      /* 9 red -> black : Process → Enquiry.
+         The page shrinks into a window and scrolls up, a dark panel rises through it,
+         the form follows, then the window opens back to full screen. */
+      const win = { s: 1 };
+      const out = { c: 0 };
+      const applyWindow = () => {
+        const c = out.c;
+        gsap.set(page, {
+          scale: win.s,
+          y: -c * win.s * Y,
+          clipPath: c ? `inset(${c * 100}% 0% 0% 0%)` : 'none',
+        });
+        gsap.set(frame, { scale: win.s });
+      };
+      timeline.eventCallback('onUpdate', applyWindow);
       timeline.set('#page', { backgroundColor: '#d82113' }, 191.5)
         .set('#stage', { backgroundColor: '#000000' }, 192)
+        .set('#frame', { visibility: 'visible', opacity: 1 }, 192)
         .to('#cur', { '--cc': WH, duration: 3 }, 192)
-        .to('#page', { scale: 0.72, borderRadius: '28px', duration: 5, ease: 'power3.inOut' }, 192.2)
         .to('#brand,#tag', { color: '#fff', duration: 3 }, 192.2)
         .to('nav', { opacity: 0, duration: 2 }, 192.2)
         .to(star, { opacity: 0, duration: 2 }, 192.2)
-        .to('#page', { opacity: 0, duration: 1.6, ease: 'power1.in' }, 196.6)
-        .set('#page', { visibility: 'hidden' }, 198.4)
-        .set('#frame', { visibility: 'visible' }, 196.9)
-        .to('#frame', { opacity: 1, duration: 1.5, ease: 'power1.inOut' }, 197.0)
-        .set('#enq', { visibility: 'visible', opacity: 1 }, 197.8)
-        .fromTo('#enq', { yPercent: 100 }, { yPercent: 0, duration: 4.4, ease: 'power3.out' }, 198.0)
-        .to('#frame', { scale: 1, borderRadius: '0px', duration: 5, ease: 'power3.inOut' }, 202.4)
+        .to(win, { s: 0.6, duration: 8, ease: 'power2.inOut' }, 192.2)
+        .fromTo('.xmark', { opacity: 0, rotation: -45 }, { opacity: 1, rotation: 0, duration: 3 }, 194)
+        .to('.xmark', { rotation: 180, duration: 9, ease: 'power1.inOut' }, 197)
+        .to(out, { c: 0.35, duration: 4.5, ease: 'power2.inOut' }, 194)
+        .set('#enqWipe', { visibility: 'visible' }, 193.9)
+        .fromTo('#enqWipe', { yPercent: 50 }, { yPercent: -15, duration: 7.5, ease: 'power1.inOut' }, 194)
+        .set('#enq', { visibility: 'visible', opacity: 1 }, 196.4)
+        .fromTo('#enq', { yPercent: 100 }, { yPercent: 0, duration: 5, ease: 'power2.inOut' }, 196.5)
+        .set('#page', { visibility: 'hidden' }, 201.6)
+        .to(win, { s: 1, duration: 5.5, ease: 'power3.inOut' }, 202.5)
+        .to('.xmark', { opacity: 0, duration: 2 }, 204.5)
         .to('#enq', { opacity: 0, duration: 2 }, 213.8)
+        .set('#enqWipe', { visibility: 'hidden' }, 214)
         .set('#enq', { visibility: 'hidden' }, 216);
       timeline.fromTo(
         '#enq .ey,#enqf>*',
         { y: 40, opacity: 0 },
         { y: 0, opacity: 1, stagger: 0.4, duration: 3, ease: 'power3.out' },
-        198.2
+        197.5
       );
       /* 10 footer */
       timeline.set(star, { ...P(K5) }, 199)
@@ -441,6 +461,7 @@ export function useStudioExperience(
       gsap.set('#phil .h2,#proc .h2', { rotationX: 0 });
       gsap.set(star, { xPercent: -50, yPercent: -50, x: window.innerWidth / 2, y: window.innerHeight / 2, scale: window.innerWidth * 0.0036 });
       horse.still();
+      gsap.set(gapStar, { scale: 1 });
       gsap.set(nav, { opacity: 0 });
       gsap.set('#hero', { opacity: 0 });
       gsap.set('.nm .w i', { opacity: 1, yPercent: 0 });
@@ -468,6 +489,7 @@ export function useStudioExperience(
         .to('#meta', { opacity: 1, duration: 2 }, 35)
         .to('#meta', { opacity: 0, duration: 2 }, 48)
         .set(brand, { scale: HEADER_SCALE, y: () => -window.innerHeight * 0.036 }, 50)
+        .set(gapStar, { scale: 1.5 }, 50)
         .to('#tag', { opacity: 1, duration: 2 }, 50)
         .to('#brand,#tag', { color: '#fff', duration: 3 }, 77)
         .to('#brand,#tag', { color: '#050505', duration: 3 }, 131)
@@ -583,6 +605,23 @@ export function useStudioExperience(
     };
     gsap.ticker.add(flipTicker);
 
+    /* The wordmark keeps its own star once the travelling one has arrived there. While the
+       two would overlap, only the wordmark's is shown. */
+    const dockTicker = () => {
+      if (!tl) return;
+      const docked = reduce || tl.time() >= 37.5;
+      gapStar.style.opacity = docked ? '1' : '0';
+      let overlapping = false;
+      if (docked) {
+        const a = gapStar.getBoundingClientRect();
+        const b = star.getBoundingClientRect();
+        const off = Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2);
+        overlapping = off < a.width * 0.6;
+      }
+      star.style.visibility = overlapping ? 'hidden' : '';
+    };
+    gsap.ticker.add(dockTicker);
+
     const W0 = window.innerWidth;
     let resizeTimer: number | undefined;
     const onResize = () => {
@@ -691,6 +730,7 @@ export function useStudioExperience(
       gsap.ticker.remove(glTicker);
       gsap.ticker.remove(horseTicker);
       gsap.ticker.remove(flipTicker);
+      gsap.ticker.remove(dockTicker);
       gsap.ticker.remove(dustTicker);
       if (footTween) footTween.kill();
       ctx.revert();
