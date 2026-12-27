@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { DM_Mono, Inter_Tight, Poppins } from 'next/font/google';
+import { Anton, DM_Mono, Inter_Tight, Poppins } from 'next/font/google';
 import type { ReactNode } from 'react';
 import './globals.css';
 
@@ -12,6 +12,11 @@ const poppins = Poppins({
   subsets: ['latin'],
   weight: ['300', '400', '500', '600', '700'],
   variable: '--font-poppins',
+});
+const anton = Anton({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-anton',
 });
 const dmMono = DM_Mono({
   subsets: ['latin'],
@@ -33,7 +38,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${interTight.variable} ${poppins.variable} ${dmMono.variable}}`}>
+    <html lang="en" className={`${interTight.variable} ${poppins.variable} ${dmMono.variable} ${anton.variable}`}>
       <body>{children}</body>
     </html>
   );
