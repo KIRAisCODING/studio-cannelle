@@ -1,16 +1,14 @@
 'use client';
 
 import gsap from 'gsap';
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { PHILOSOPHY_PROGRESS, PHILOSOPHY_SEEK } from './events';
 import { HorseSequence, type HorseRenderer } from './HorseSequence';
 import { OrbitRing, type OrbitHandle } from './OrbitRing';
-import { PHILOSOPHY_STOPS } from './stops';
+import { horseOffset, PHILOSOPHY_STOPS, STACKED } from './stops';
 import styles from './HorsePhilosophy.module.css';
 
 const LAST = PHILOSOPHY_STOPS.length - 1;
-/** Phones and upright tablets get a stable stack. Keep in step with the stylesheet. */
-const STACKED = '(max-width: 760px), (max-width: 1100px) and (orientation: portrait)';
 const clamp = (v: number) => Math.max(0, Math.min(LAST, v));
 const pad = (i: number) => String(i + 1).padStart(2, '0');
 const smooth = (v: number, a: number, b: number) => {
@@ -28,17 +26,15 @@ export function HorsePhilosophy() {
   const root = useRef<HTMLElement>(null);
   const horse = useRef<HorseRenderer>(null);
   const orbit = useRef<OrbitHandle>(null);
-  const lines = useRef<(HTMLSpanElement | null)[][]>(PHILOSOPHY_STOPS.map(() => []));
-  const notes = useRef<(HTMLDivElement | null)[]>([]);
+  const copies = useRef<(HTMLElement | null)[]>([]);
   /** Position on screen, which eases toward the stop asked for. */
   const view = useRef({ at: 0 });
   const target = useRef(0);
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null);
-  /** Idle life: the orbit keeps drifting and the type leans after the pointer. */
+  /** Idle life: the orbit keeps drifting and the camera leans after the pointer. */
   const idle = useRef({ time: 0, lean: 0, pointer: 0 });
 
-  /* Each line travels its own arc round the horse as the position leaves its stop. */
-  const renderType = useCallback(() => {
+  const render = useCallback(() => {
     const el = root.current;
     if (!el) return;
     const at = view.current.at;
@@ -47,48 +43,47 @@ export function HorsePhilosophy() {
     const stacked = window.matchMedia(STACKED).matches;
     const still = reducedMotion();
     const { time, lean } = idle.current;
+    const offset = stacked ? 0 : horseOffset(at) * W;
+    horse.current?.setProgress(at, {
+      offset: offset - (still ? 0 : lean * 18),
+      light: horseOffset(at) > 0 ? Math.min(1, horseOffset(at) * 12) : Math.max(-1, horseOffset(at) * 12),
+    });
 
+    /* The text keeps outside the horse's frame: its column is only as wide as the room left. */
+    let clear: DOMRect | null = null;
+    const horseHeight = H - el.querySelector<HTMLElement>(`.${styles.horse}`)!.offsetTop;
     PHILOSOPHY_STOPS.forEach((stop, i) => {
+      const copy = copies.current[i];
+      if (!copy) return;
       const d = at - i;
-      const opacity = 1 - smooth(Math.abs(d), 0.12, 0.6);
-      lines.current[i].forEach((line, j) => {
-        if (!line) return;
-        line.style.opacity = String(opacity);
-        line.style.visibility = opacity ? 'visible' : 'hidden';
-        const spec = stop.lines[j];
-        if (stacked) {
-          line.style.transform = still ? '' : `translateX(${-d * (30 + j * 22)}%)`;
-          line.style.fontSize = '';
-          return;
-        }
-        /* Vertical room limits the size on wide, short screens. */
-        const size = Math.min(spec.size * W, spec.size * H * 1.7);
-        line.style.fontSize = `${size}px`;
-        const width = line.offsetWidth;
-        const home = spec.x * W - (spec.anchor === 'left' ? 0 : spec.anchor === 'right' ? width : width / 2);
-        const angle = still ? 0 : -d * (1.5 + j * 0.28);
-        const radius = W * (spec.front ? 0.62 : 0.4);
-        const x = home + Math.sin(angle) * radius + (still ? 0 : lean * (spec.front ? 16 : -10));
-        const y = spec.y * H - size / 2 + (still ? 0 : Math.sin(time * 0.7 + i * 2 + j) * 3);
-        const depth = (Math.cos(angle) - 1) * radius;
-        const turn = still ? 0 : angle * 57.3 * 0.8 + (spec.anchor === 'left' ? 7 : spec.anchor === 'right' ? -7 : 0);
-        line.style.transform = `translate3d(${x}px, ${y}px, 0) perspective(${W}px) translateZ(${depth}px) rotateY(${turn}deg)`;
-      });
-      const note = notes.current[i];
-      if (note) {
-        note.style.opacity = String(opacity);
-        note.style.visibility = opacity ? 'visible' : 'hidden';
+      const opacity = 1 - smooth(Math.abs(d), 0.12, 0.55);
+      copy.style.opacity = String(opacity);
+      copy.style.visibility = opacity ? 'visible' : 'hidden';
+      copy.style.transform = still ? '' : `translate3d(0, ${(-d * 34).toFixed(1)}px, 0)`;
+      if (stacked) {
+        copy.style.width = '';
+        copy.style.left = copy.style.right = '';
+        copy.style.removeProperty('--headline');
+      } else {
+        const half = (horseHeight * stop.image.width) / stop.image.height / 2;
+        const middle = W / 2 + horseOffset(i) * W;
+        const room = (stop.side === 'left' ? middle - half : W - middle - half) - W * 0.045 - 28;
+        const width = Math.max(200, Math.min(440, room));
+        copy.style.width = `${width}px`;
+        /* On wide screens the text comes in toward the horse rather than hugging the edge. */
+        const inset = `${Math.round(W * 0.045 + Math.max(0, room - width) * 0.6)}px`;
+        copy.style.left = stop.side === 'left' ? inset : 'auto';
+        copy.style.right = stop.side === 'right' ? inset : 'auto';
+        copy.style.setProperty('--headline', `${Math.min(W * 0.03, H * 0.054, width / 7.4)}px`);
+      }
+      /* Stacked, the orbit has its own band above the text. */
+      if (!stacked && Math.abs(d) < 0.5) {
+        clear = new DOMRect(copy.offsetLeft, copy.offsetTop, copy.offsetWidth, copy.offsetHeight);
       }
     });
-    orbit.current?.draw(at, still ? 0 : Math.sin(time * 0.35) * 0.09 + lean * 0.12);
-  }, []);
-
-  const render = useCallback(() => {
-    const at = view.current.at;
-    horse.current?.setProgress(at);
-    renderType();
+    orbit.current?.draw(at, still ? 0 : Math.sin(time * 0.35) * 0.09 + lean * 0.14, still ? 0 : lean, clear);
     setActive(Math.round(clamp(at)));
-  }, [renderType]);
+  }, []);
 
   const turnTo = useCallback(
     (stop: number) => {
@@ -138,7 +133,7 @@ export function HorsePhilosophy() {
       const state = idle.current;
       state.time += delta / 1000;
       state.lean += (state.pointer - state.lean) * 0.04;
-      renderType();
+      render();
     };
     window.addEventListener(PHILOSOPHY_PROGRESS, onProgress);
     window.addEventListener('keydown', onKey);
@@ -154,7 +149,7 @@ export function HorsePhilosophy() {
       gsap.ticker.remove(tick);
       gsap.killTweensOf(position);
     };
-  }, [choose, render, renderType, turnTo]);
+  }, [choose, render, turnTo]);
 
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
     if (e.button !== 0 || (e.target as Element).closest('button')) return;
@@ -202,32 +197,16 @@ export function HorsePhilosophy() {
       <HorseSequence ref={horse} />
 
       {PHILOSOPHY_STOPS.map((stop, i) => (
-        <article key={stop.name} className={styles.stop} aria-hidden={i !== active}>
-          <h2 className={styles.statement}>
-            {stop.lines.map((line, j) => (
-              <span
-                key={line.text}
-                ref={(node) => {
-                  lines.current[i][j] = node;
-                }}
-                className={`${styles.line} ${line.front ? styles.front : ''} ${line.ink === 'black' ? styles.black : ''}`}
-              >
-                {line.text}{' '}
-              </span>
-            ))}
-          </h2>
-          <div
-            ref={(node) => {
-              notes.current[i] = node;
-            }}
-            className={styles.note}
-            style={{ '--x': `${stop.note.x * 100}%`, '--y': `${stop.note.y * 100}%` } as CSSProperties}
-          >
-            <p className={styles.number}>
-              {pad(i)} — {stop.name}
-            </p>
-            <p className={styles.description}>{stop.description}</p>
-          </div>
+        <article
+          key={stop.name}
+          ref={(node) => {
+            copies.current[i] = node;
+          }}
+          className={`${styles.copy} ${stop.side === 'right' ? styles.right : ''}`}
+          aria-hidden={i !== active}
+        >
+          <h2 className={styles.headline}>{stop.headline}</h2>
+          <p className={styles.description}>{stop.description}</p>
         </article>
       ))}
 
