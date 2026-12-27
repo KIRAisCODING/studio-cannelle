@@ -424,9 +424,7 @@ export function useStudioExperience(
         .to('#cur', { '--cc': WH, duration: 3 }, 192)
         .to('#brand,#tag', { color: '#fff', duration: 3 }, 192.2)
         .to('nav', { opacity: 0, duration: 2 }, 192.2)
-        /* Brand name and star leave together for the enquiry form. */
-        .to('#brand,#tag', { opacity: 0, duration: 2 }, 192.2)
-        .to(star, { opacity: 0, duration: 2 }, 192.2)
+        /* The brand lockup, star and motto stay up, in white, over the enquiry form. */
         .to(win, { s: 0.6, duration: 8, ease: 'power2.inOut' }, 192.2)
         .fromTo('.xmark', { opacity: 0, rotation: -45 }, { opacity: 1, rotation: 0, duration: 3 }, 194)
         .to('.xmark', { rotation: 180, duration: 9, ease: 'power1.inOut' }, 197)
@@ -448,9 +446,11 @@ export function useStudioExperience(
         197.5
       );
       /* 10 footer */
-      /* Moved while invisible, then faded back in as the footer lockup. */
-      timeline.set(brand, footerBrand, 199)
-        .set(star, { ...P(K6) }, 199)
+      /* As the form leaves, they fade, move while unseen and return as the footer lockup. */
+      timeline.to('#brand,#tag', { opacity: 0, duration: 2 }, 213.8)
+        .to(star, { opacity: 0, duration: 2 }, 213.8)
+        .set(brand, footerBrand, 216)
+        .set(star, { ...P(K6) }, 216)
         .to('#brand,#tag', { color: '#050505', duration: 1.5 }, 218)
         .to('#brand', { opacity: 1, duration: 3 }, 218)
         .to(star, { opacity: 1, duration: 3 }, 218)
@@ -588,10 +588,10 @@ export function useStudioExperience(
         .to('#enq', { opacity: 0, duration: 2 }, 213.5)
         .set('#enq', { visibility: 'hidden' }, 216);
 
-      timeline.to('#brand,#tag', { opacity: 0, duration: 2 }, 192.5)
-        .to(star, { opacity: 0, duration: 2 }, 192.5)
-        .set(brand, footerBrand, 199)
-        .set(star, { ...P(K6) }, 199)
+      timeline.to('#brand,#tag', { opacity: 0, duration: 2 }, 213.5)
+        .to(star, { opacity: 0, duration: 2 }, 213.5)
+        .set(brand, footerBrand, 216)
+        .set(star, { ...P(K6) }, 216)
         .to('#brand', { opacity: 1, duration: 3 }, 218)
         .to(star, { opacity: 1, duration: 3 }, 218);
       timeline.to('nav', { opacity: 0, duration: 2 }, 192.5)

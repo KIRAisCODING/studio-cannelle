@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ServiceRowsActivator } from '../../components/ServiceRowsActivator';
 import { ServicesHeadline } from '../../components/ServicesHeadline';
 import { ASSETS, SERVICES, TAG_WORDS } from '../../data/content';
 
@@ -7,6 +8,7 @@ export const metadata: Metadata = { title: 'Services — Studio Cannelle' };
 export default function ServicesPage() {
   return (
     <main className="svcp">
+      <ServiceRowsActivator />
       <header>
         <a className="wordmark" href="/">
           STUDIO

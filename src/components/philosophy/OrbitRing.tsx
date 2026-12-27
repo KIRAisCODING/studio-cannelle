@@ -47,6 +47,12 @@ export const OrbitRing = forwardRef<OrbitHandle>(function OrbitRing(_, ref) {
       const angle = (i - at) * QUARTER + spin;
       const facing = Math.cos(angle);
       const scale = (LENS - 1) / (LENS - facing);
+      /* Decided per title, so a word is never left half showing beside the text. */
+      const half = (word.reduce((sum, l) => sum + (l?.offsetWidth ?? 0), 0) / 2) * scale;
+      const midX = W / 2 + Math.sin(angle) * radius * scale * cos - facing * depthY * sin + centre;
+      const midY = (word[0]?.offsetTop ?? 0) + Math.sin(angle) * radius * scale * sin + facing * depthY * cos;
+      const onText =
+        !!clear && midX + half > clear.left - 24 && midX - half < clear.right + 24 && midY > clear.top - 40 && midY < clear.bottom + 40;
       word.forEach((letter, j) => {
         if (!letter) return;
         const offset = offsets.current[i][j];
@@ -60,14 +66,10 @@ export const OrbitRing = forwardRef<OrbitHandle>(function OrbitRing(_, ref) {
         /* Near titles pass in front of the horse, far ones behind it. */
         letter.style.zIndex = facing > 0.25 ? '3' : '1';
 
-        const homeX = W / 2 + px;
-        const homeY = letter.offsetTop + py;
-        const onText =
-          clear && homeX > clear.left - 24 && homeX < clear.right + 24 && homeY > clear.top - 24 && homeY < clear.bottom + 24;
         /* Phones have room for the near title only. */
-        letter.style.opacity = String(onText || (narrow && facing < 0.6) ? 0 : 0.45 + 0.55 * Math.max(0, facing));
+        letter.style.opacity = String(onText || (narrow && facing < 0.6) ? 0 : 0.75 + 0.25 * Math.max(0, facing));
         /* Depth of field: what is farther from the camera is softer. */
-        letter.style.filter = facing < 0.5 ? `blur(${((0.5 - facing) * 1.2).toFixed(1)}px)` : 'none';
+        letter.style.filter = facing < 0.5 ? `blur(${((0.5 - facing) * 0.8).toFixed(1)}px)` : 'none';
       });
     });
   };
