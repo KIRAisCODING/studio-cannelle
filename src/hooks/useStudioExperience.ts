@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { PROJECTS } from '../data/projects';
 import { SERVICES } from '../data/content';
-import { createInkHorse } from './inkHorse';
+import { createGallopHorse } from './gallopHorse';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -74,9 +74,7 @@ export function useStudioExperience(
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const reduce = reducedQuery.matches;
 
-    const horse = createInkHorse();
-    /** Scroll-scrubbed part of the horse's run-up. */
-    const run = { v: 0 };
+    const horse = createGallopHorse();
 
     /* WebGL Carousel */
     const cr = { v: 0 };
@@ -285,7 +283,7 @@ export function useStudioExperience(
       const WH = 'rgb(255,255,255)';
       const BK = 'rgb(5,5,5)';
 
-      /* 1 star moves to the corner, the ink horse appears and runs */
+      /* 1 star moves to the corner, the horse appears and gallops with the scroll */
       timeline.to('#hint', { opacity: 0, duration: 2 }, 0);
       S(0, 6, K1);
       timeline
@@ -295,10 +293,9 @@ export function useStudioExperience(
           { opacity: 1, scale: 1, yPercent: 0, duration: 6, ease: 'power2.out' },
           3
         )
-        .to(run, { v: 0.8, duration: 15 }, 9)
         .fromTo('#hz', { xPercent: -5 }, { xPercent: 3, duration: 15 }, 9)
         .to('#hz', { scale: 1.08, duration: 15 }, 9)
-        .to('#hz', { scale: 0.74, yPercent: -4, duration: 6, ease: 'power2.inOut' }, 24);
+        .to('#hz', { scale: 0.74, yPercent: 5, duration: 6, ease: 'power2.inOut' }, 24);
       /* 2 hero */
       timeline
         .to('.nm .w i', { yPercent: 0, stagger: 0.12, duration: 5, ease: 'power3.out' }, 30);
@@ -460,7 +457,6 @@ export function useStudioExperience(
 
       gsap.set('#phil .h2,#proc .h2', { rotationX: 0 });
       gsap.set(star, { xPercent: -50, yPercent: -50, x: window.innerWidth / 2, y: window.innerHeight / 2, scale: window.innerWidth * 0.0036 });
-      horse.still();
       gsap.set(gapStar, { scale: 1 });
       gsap.set(nav, { opacity: 0 });
       gsap.set('#hero', { opacity: 0 });
@@ -646,12 +642,8 @@ export function useStudioExperience(
     const onGotoEnquiry = () => scrollToTime(209 + SHIFT, reduce ? 'auto' : 'smooth');
     window.addEventListener('studio:enquiry', onGotoEnquiry);
 
-    let lastTick = performance.now();
     const horseTicker = () => {
-      const now = performance.now();
-      const delta = (now - lastTick) / 1000;
-      lastTick = now;
-      if (tl && !reduce) horse.update(tl.time(), run.v, delta);
+      if (tl && !reduce) horse.update(tl.time());
     };
     gsap.ticker.add(horseTicker);
 
