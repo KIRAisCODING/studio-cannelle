@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { PROJECTS } from '../data/projects';
 import { SERVICES } from '../data/content';
+import { PHILOSOPHY_PROGRESS, PHILOSOPHY_SEEK } from '../components/philosophy/events';
 import { createGallopHorse } from './gallopHorse';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -34,9 +35,10 @@ const snap = (v: number) => {
 
 /** Master timeline time shift applied to everything after the first 77 units. */
 const SHIFT = 14;
+/** Extra length given to the philosophy section so each of its four stops has room. */
+const EXTRA = 34;
 
 /** Pre-shift timeline ranges (post-shift times are these + SHIFT). */
-const PHIL_RANGE: [number, number] = [156, 176];
 const PROC_RANGE: [number, number] = [177, 195];
 
 export function useStudioExperience(
@@ -243,7 +245,7 @@ export function useStudioExperience(
       gsap.set('#hero .l1 span,#hero .l2 span', { opacity: 1, yPercent: 120 });
       gsap.set(nav, { opacity: 1, yPercent: 500 });
       /* Flip targets hidden edge-on until their section is entered. */
-      gsap.set('#phil .h2,#proc .h2', { rotationX: -90, transformOrigin: '50% 100%' });
+      gsap.set('#proc .h2', { rotationX: -90, transformOrigin: '50% 100%' });
 
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
@@ -365,15 +367,20 @@ export function useStudioExperience(
       timeline.to('#brand,#tag', { color: '#050505', duration: 5 }, 131);
       sec('#ref', 135, 149);
       timeline.fromTo('.cpn', { y: () => window.innerHeight * 0.3, rotation: -30 }, { y: 0, rotation: -11, duration: 5, ease: 'power3.out' }, 136);
-      /* 8 white -> red : philosophy, star returns to the title */
-      bg('#d82113', 150, BK);
+      /* 8 white -> crimson : philosophy, star returns to the title */
+      bg('#780013', 150, WH);
+      timeline.to('#brand,#tag,nav a', { color: '#f0ede5', duration: 5 }, 150)
+        /* Back to the red page and dark type before Process. */
+        .to('#brand,#tag,nav a', { color: '#050505', duration: 1 }, 176)
+        .to('#stage', { backgroundColor: '#d82113', duration: 1 }, 176)
+        .to('#cur', { '--cc': BK, duration: 1 }, 176);
       S(151, 8, K5);
       timeline.to('nav', { opacity: 1, duration: 3 }, 155);
       sec('#phil', 156, 176);
       /* Process stays fully visible while the page shrinks. */
       timeline.set('#proc', { visibility: 'visible', opacity: 1 }, 176.8)
         .set('#proc', { visibility: 'hidden' }, 199.2);
-      timeline.fromTo('#phil .bx', { y: 80, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.6, duration: 3, ease: 'power3.out' }, 156.5).fromTo(
+      timeline.fromTo(
         '#proc .row',
         { x: -60, opacity: 0 },
         { x: 0, opacity: 1, stagger: 0.5, duration: 3, ease: 'power3.out' },
@@ -435,6 +442,8 @@ export function useStudioExperience(
         .to({}, { duration: 4 }, 224);
 
       timeline.to('#lead .wd:not(.k) .ff', { color: '#000', stagger: 0.95, duration: 3, ease: 'none' }, 69);
+      /* Everything after the philosophy section moves along to make room for it. */
+      timeline.shiftChildren(EXTRA, true, 176);
       timeline.shiftChildren(SHIFT, true, 77);
       tl = timeline;
     }
@@ -455,7 +464,7 @@ export function useStudioExperience(
       const WH = 'rgb(255,255,255)';
       const BK = 'rgb(5,5,5)';
 
-      gsap.set('#phil .h2,#proc .h2', { rotationX: 0 });
+      gsap.set('#proc .h2', { rotationX: 0 });
       gsap.set(star, { xPercent: -50, yPercent: -50, x: window.innerWidth / 2, y: window.innerHeight / 2, scale: window.innerWidth * 0.0036 });
       gsap.set(gapStar, { scale: 1 });
       gsap.set(nav, { opacity: 0 });
@@ -525,8 +534,11 @@ export function useStudioExperience(
       show('#ref', 135, 149);
 
       timeline.to('#stage', { backgroundColor: '#d82113', duration: 3 }, 150)
-        .to('#cur', { '--cc': BK, duration: 3 }, 150)
-        .to(nav, { opacity: 1, duration: 2 }, 155);
+        .to('#cur', { '--cc': WH, duration: 3 }, 150)
+        .to(nav, { opacity: 1, duration: 2 }, 155)
+        .to('#brand,#tag,nav a', { color: '#f0ede5', duration: 3 }, 150)
+        .to('#brand,#tag,nav a', { color: '#050505', duration: 1 }, 176)
+        .to('#stage', { backgroundColor: '#d82113', duration: 1 }, 176);
       show('#phil', 156, 176);
 
       timeline.set('#proc', { visibility: 'visible', opacity: 1 }, 176.8)
@@ -550,6 +562,7 @@ export function useStudioExperience(
         .to('#cta', { opacity: 1, duration: 3 }, 222)
         .set('#cta', { pointerEvents: 'auto' }, 223)
         .to({}, { duration: 4 }, 224);
+      timeline.shiftChildren(EXTRA, true, 176);
 
       timeline.shiftChildren(SHIFT, true, 77);
       tl = timeline;
@@ -563,43 +576,62 @@ export function useStudioExperience(
       });
       ScrollTrigger.refresh();
       if (window.location.hash === '#services') scrollToTime(112 + SHIFT, 'auto');
-      if (window.location.hash === '#enquiry') scrollToTime(209 + SHIFT, 'auto');
+      if (window.location.hash === '#enquiry') scrollToTime(209 + EXTRA + SHIFT, 'auto');
     });
 
-    /* "Process" / "Philosophy" 3D flip: X -90° → 0°, 0.8s, re-armed every visit. */
-    const flipEls = $$('#phil .h2,#proc .h2');
-    const flipRanges: [number, number][] = [
-      [PHIL_RANGE[0] + SHIFT, PHIL_RANGE[1] + SHIFT],
-      [PROC_RANGE[0] + SHIFT, PROC_RANGE[1] + SHIFT],
-    ];
-    const flipped = [false, false];
+    /* "Process" 3D flip: X -90° → 0°, 0.8s, re-armed every visit. */
+    const flipEl = $$('#proc .h2')[0];
+    const flipFrom = PROC_RANGE[0] + EXTRA + SHIFT;
+    const flipTo = PROC_RANGE[1] + EXTRA + SHIFT;
+    let flipped = false;
     const flipTicker = () => {
-      if (!tl || reduce) return;
+      if (!tl || reduce || !flipEl) return;
       const t = tl.time();
-      flipRanges.forEach(([a, b], i) => {
-        const el = flipEls[i];
-        if (!el) return;
-        if (t >= a && t <= b && !flipped[i]) {
-          flipped[i] = true;
-          gsap.fromTo(
-            el,
-            { rotationX: -90 },
-            {
-              rotationX: 0,
-              duration: 0.8,
-              ease: 'power3.out',
-              transformPerspective: 900,
-              transformOrigin: '50% 100%',
-              overwrite: 'auto',
-            }
-          );
-        } else if ((t < a - 1 || t > b + 1) && flipped[i]) {
-          flipped[i] = false;
-          gsap.set(el, { rotationX: -90 });
-        }
-      });
+      if (t >= flipFrom && t <= flipTo && !flipped) {
+        flipped = true;
+        gsap.fromTo(
+          flipEl,
+          { rotationX: -90 },
+          {
+            rotationX: 0,
+            duration: 0.8,
+            ease: 'power3.out',
+            transformPerspective: 900,
+            transformOrigin: '50% 100%',
+            overwrite: 'auto',
+          }
+        );
+      } else if ((t < flipFrom - 1 || t > flipTo + 1) && flipped) {
+        flipped = false;
+        gsap.set(flipEl, { rotationX: -90 });
+      }
     };
     gsap.ticker.add(flipTicker);
+
+    /* The philosophy stops follow the scroll position itself (not the smoothed timeline), so a
+       stop chosen in the section and the page never disagree. Each stop holds, then turns. */
+    const PHIL_KEYS: [number, number][] = [[165, 0], [171, 1], [177, 1], [183, 2], [189, 2], [197, 3]];
+    const PHIL_HOLDS = [161, 174, 186, 203];
+    let philAt = -1;
+    const philTicker = () => {
+      if (!tl) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const t = (window.scrollY / max) * tl.duration() - SHIFT;
+      let at = 0;
+      let [from, value] = PHIL_KEYS[0];
+      for (const [time, stop] of PHIL_KEYS) {
+        if (t >= time) at = stop;
+        else if (t > from) at = value + ((stop - value) * (t - from)) / (time - from);
+        [from, value] = [time, stop];
+      }
+      if (at === philAt) return;
+      philAt = at;
+      window.dispatchEvent(new CustomEvent(PHILOSOPHY_PROGRESS, { detail: at }));
+    };
+    gsap.ticker.add(philTicker);
+    const onPhilSeek = (e: Event) =>
+      scrollToTime(PHIL_HOLDS[(e as CustomEvent<number>).detail] + SHIFT, 'auto');
+    window.addEventListener(PHILOSOPHY_SEEK, onPhilSeek);
 
     /* The wordmark keeps its own star once the travelling one has arrived there. While the
        two would overlap, only the wordmark's is shown. */
@@ -639,7 +671,7 @@ export function useStudioExperience(
       const max = document.documentElement.scrollHeight - window.innerHeight;
       window.scrollTo({ top: Math.min(1, time / d) * max, behavior });
     }
-    const onGotoEnquiry = () => scrollToTime(209 + SHIFT, reduce ? 'auto' : 'smooth');
+    const onGotoEnquiry = () => scrollToTime(209 + EXTRA + SHIFT, reduce ? 'auto' : 'smooth');
     window.addEventListener('studio:enquiry', onGotoEnquiry);
 
     const horseTicker = () => {
@@ -721,6 +753,8 @@ export function useStudioExperience(
       reducedQuery.removeEventListener('change', onMotionPref);
       gsap.ticker.remove(glTicker);
       gsap.ticker.remove(horseTicker);
+      gsap.ticker.remove(philTicker);
+      window.removeEventListener(PHILOSOPHY_SEEK, onPhilSeek);
       gsap.ticker.remove(flipTicker);
       gsap.ticker.remove(dockTicker);
       gsap.ticker.remove(dustTicker);

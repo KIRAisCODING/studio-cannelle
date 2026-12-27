@@ -12,7 +12,7 @@ import { HeroSection } from './HeroSection';
 import { HorseStage } from './HorseStage';
 import { IntroSection } from './IntroSection';
 import { Navigation } from './Navigation';
-import { PhilosophySection } from './PhilosophySection';
+import { HorsePhilosophy } from './philosophy/HorsePhilosophy';
 import { ProcessSection } from './ProcessSection';
 import { ReferralSection } from './ReferralSection';
 import { ServicesSection } from './ServicesSection';
@@ -36,7 +36,7 @@ export function Stage() {
         <IntroSection />
         <ServicesSection activeIndex={scrollService} />
         <ReferralSection />
-        <PhilosophySection />
+        <HorsePhilosophy />
         <ProcessSection />
         <div id="hint">SCROLL ↓</div>
       </div>

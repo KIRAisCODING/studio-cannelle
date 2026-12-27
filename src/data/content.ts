@@ -28,14 +28,6 @@ export interface Service {
   image?: { src: string; width: number; height: number };
 }
 
-export interface Philosophy {
-  image: string;
-  label: string;
-  num: string;
-  title: string;
-  body: string;
-}
-
 export interface ProcessStep {
   verb: string;
   num: string;
@@ -127,37 +119,6 @@ export const SERVICES: Service[] = [
       'API & Platform Integrations',
       'Custom Digital Workflows',
     ],
-  },
-];
-
-export const PHILOSOPHY: Philosophy[] = [
-  {
-    image: ASSETS.phil[0],
-    label: 'une.',
-    num: '01.',
-    title: 'Bold.',
-    body: 'Spice is a decision, never an accident. We choose a flavour for every brand and commit to it, loudly.',
-  },
-  {
-    image: ASSETS.phil[1],
-    label: 'deux.',
-    num: '02.',
-    title: 'Confident.',
-    body: 'At StudioCannelle, we bring together strategy, design and technology to create digital experiences that feel unmistakably their own.',
-  },
-  {
-    image: ASSETS.phil[2],
-    label: 'trois.',
-    num: '03.',
-    title: 'Crafted.',
-    body: 'The difference between loud and memorable is detail. We keep tasting until every pixel feels right.',
-  },
-  {
-    image: ASSETS.phil[3],
-    label: 'quatre',
-    num: '04.',
-    title: 'Curious.',
-    body: 'Good work starts with good questions. We stay curious about your business, your audience and the odd idea nobody else is chasing.',
   },
 ];
 
