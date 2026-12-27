@@ -21,9 +21,11 @@ export const INTRO_TEXT =
 
 export interface Service {
   title: string;
+  /** One line under the title on /services. */
+  blurb: string;
   items: string[];
-  /** Preview still. No service-specific art exists yet; these reuse project posters. */
-  image: string;
+  /** Hover visual and its pixel size. Automation has none until there is real work to show. */
+  image?: { src: string; width: number; height: number };
 }
 
 export interface Philosophy {
@@ -53,7 +55,8 @@ export interface ServiceOption {
 export const SERVICES: Service[] = [
   {
     title: 'Creative Direction',
-    image: '/assets/videos/03-bombay-bug.jpg',
+    image: { src: '/assets/services/creative-direction-poster.webp', width: 928, height: 1313 },
+    blurb: 'Ideas, art direction and campaigns that give a brand its point of view.',
     items: [
       'Art Direction',
       'Campaign Concepts',
@@ -65,7 +68,8 @@ export const SERVICES: Service[] = [
   },
   {
     title: 'Branding',
-    image: '/assets/videos/01-lockin.jpg',
+    image: { src: '/assets/services/branding-biour-pack.webp', width: 1400, height: 1240 },
+    blurb: 'Identities built to be recognised, from the first logo to the last guideline.',
     items: [
       'Logo Design',
       'Identity Systems',
@@ -77,7 +81,8 @@ export const SERVICES: Service[] = [
   },
   {
     title: 'UI/UX Design',
-    image: '/assets/videos/02-shortlist.jpg',
+    image: { src: '/assets/services/ui-ux-website.webp', width: 1280, height: 704 },
+    blurb: 'Websites and digital experiences that look sharp and feel easy to use.',
     items: [
       'Website Design',
       'Website Redesigns',
@@ -89,7 +94,8 @@ export const SERVICES: Service[] = [
   },
   {
     title: 'Content',
-    image: '/assets/videos/04-portfolio.jpg',
+    image: { src: '/assets/services/content-campaign-grid.webp', width: 933, height: 1400 },
+    blurb: 'Words, pictures and campaigns that keep a brand worth following.',
     items: [
       'Content Strategy',
       'Copywriting',
@@ -101,13 +107,25 @@ export const SERVICES: Service[] = [
   },
   {
     title: 'Packaging Design',
-    image: '/assets/videos/01-lockin.jpg',
+    image: { src: '/assets/services/packaging-cups.webp', width: 383, height: 512 },
+    blurb: 'Packaging that earns its place on the shelf and in the hand.',
     items: [
       'Packaging Concepts',
       'Label Design',
       'Box and Pouch Design',
       'Print-ready Artwork',
       'Product Mockups',
+    ],
+  },
+  {
+    title: 'Automation',
+    blurb: 'Intelligent digital workflows and systems that take the busywork off your team.',
+    items: [
+      'Workflow Automation',
+      'AI-Powered Integrations',
+      'Business Process Automation',
+      'API & Platform Integrations',
+      'Custom Digital Workflows',
     ],
   },
 ];
@@ -195,12 +213,13 @@ export const PROCESS_STEPS: ProcessStep[] = [
 ];
 
 export const SERVICE_OPTIONS: ServiceOption[] = [
-  { num: '01', value: 'Creative Direction', meta: 'CAMPAIGNS · VISUALS · ART' },
-  { num: '02', value: 'Branding', meta: 'LOGOS · SYSTEMS · GUIDELINES' },
+  { num: '01', value: 'Branding', meta: 'LOGOS · SYSTEMS · GUIDELINES' },
+  { num: '02', value: 'Packaging Design', meta: 'LABELS · BOXES · MOCKUPS' },
   { num: '03', value: 'UI/UX Design', meta: 'WEB · APPS · MOTION' },
   { num: '04', value: 'Content', meta: 'COPY · SOCIAL · VIDEO' },
-  { num: '05', value: 'Packaging Design', meta: 'LABELS · BOXES · MOCKUPS' },
-  { num: '06', value: 'Something else', meta: 'TELL US THE RECIPE' },
+  { num: '05', value: 'Creative Direction', meta: 'CAMPAIGNS · VISUALS · ART' },
+  { num: '06', value: 'Automation', meta: 'WORKFLOWS · AI · APIS' },
+  { num: '07', value: 'Something else', meta: 'TELL US THE RECIPE' },
 ];
 
 export const openMailto = (subject: string, body?: string) => {

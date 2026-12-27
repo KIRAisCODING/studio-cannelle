@@ -27,13 +27,29 @@ export default function ServicesPage() {
       </h1>
       <ol>
         {SERVICES.map((service) => (
-          <li key={service.title}>
-            <h2>{service.title}</h2>
+          // Focusable so keyboard users get the same reveal as a mouse.
+          <li key={service.title} tabIndex={service.image ? 0 : undefined}>
+            <div>
+              <h2>{service.title}</h2>
+              <p className="blurb">{service.blurb}</p>
+            </div>
             <div className="items">
               {service.items.map((item) => (
                 <p key={item}>{item}</p>
               ))}
             </div>
+            {service.image && (
+              <figure className="shot">
+                <img
+                  src={service.image.src}
+                  width={service.image.width}
+                  height={service.image.height}
+                  alt={`${service.title} work sample`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            )}
           </li>
         ))}
       </ol>
