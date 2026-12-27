@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ServicesHeadline } from '../../components/ServicesHeadline';
 import { ASSETS, SERVICES, TAG_WORDS } from '../../data/content';
 
 export const metadata: Metadata = { title: 'Services — Studio Cannelle' };
@@ -21,9 +22,7 @@ export default function ServicesPage() {
         </div>
       </header>
       <h1>
-        We do everything you need
-        <br />
-        To make your brand bloom
+        <ServicesHeadline />
       </h1>
       <ol>
         {SERVICES.map((service) => (

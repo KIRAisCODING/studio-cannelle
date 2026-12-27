@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ASSETS, TAG_WORDS } from '../data/content';
+import { TAG_WORDS } from '../data/content';
 
 function getISTTime(): string {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -43,9 +43,8 @@ export function BrandHeader() {
       <div id="brand">
         <h1 className="nm">
           <SplitWord text="STUDIO" />
-          <span className="gap">
-            <img className="gap-star" src={ASSETS.star} alt="" />
-          </span>
+          {/* The travelling star (#star) docks in this space; there is only the one. */}
+          <span className="gap" />
           <SplitWord text="CANNELLE" />
         </h1>
         <div id="meta">

@@ -28,15 +28,6 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .lab{font:400 1.05vw var(--font-dm-mono);z-index:30}
 .sec{inset:0;opacity:0;visibility:hidden;z-index:30}
 .h2{font:700 1.65vw var(--font-poppins);position:absolute;left:2.4vw;top:27vh}
-#phil .boxes{position:absolute;left:2.2vw;right:2.2vw;top:30vh;bottom:18vh;display:flex;gap:2vw;align-items:flex-end}
-.bx{position:relative;border:2px solid var(--ink);height:11.5vw;flex:1;transition:flex 1s cubic-bezier(.7,0,.2,1),height 1s cubic-bezier(.7,0,.2,1)}.im{position:absolute;inset:0;overflow:hidden}
-.bx:nth-child(2){height:100%;flex:1}.bx.on{flex:2.2;height:100%}.bx:nth-child(2).on{flex:2.2}
-.bx img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.25);transition:opacity .8s,transform 1.4s cubic-bezier(.2,.7,.2,1);filter:grayscale(.2) contrast(1.05)}.bx.on img{opacity:1;transform:scale(1)}
-.bx .t{position:absolute;left:1.4vw;bottom:1.2vw;font:600 2.05vw var(--font-poppins);color:#fff;display:flex;gap:.5vw;align-items:baseline;z-index:2;transition:bottom .8s}.bx .t em{font-style:normal;color:var(--ink);filter:blur(5px);transition:filter .8s}.bx.on .t em{filter:none}
-.bx .d{display:none}
-.cap{position:absolute;left:0;right:0;bottom:0;transform:translateY(100%);padding-top:1vw;font:400 1.1vw/1.45 var(--font-poppins);text-align:justify;opacity:0;transition:opacity .6s .2s;pointer-events:none}
-.cap h3{font:700 2.05vw var(--font-poppins)}
-#phil .wrap{position:absolute;inset:0}
 #proc .intro{position:absolute;right:2.4vw;top:20vh;width:40vw;font:400 1vw/1.45 var(--font-poppins)}.intro h4{font:700 1.05vw var(--font-poppins);margin-bottom:.5vw}
 .rows{position:absolute;left:2.2vw;right:2.2vw;top:33vh;bottom:15vh;display:flex;flex-direction:column;border-top:2px solid var(--ink)}
 .row{flex:1;border-bottom:2px solid var(--ink);position:relative;overflow:hidden;transition:flex .9s cubic-bezier(.7,0,.2,1);min-height:0}.row.on{flex:4.6}
@@ -71,7 +62,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 #hint{left:50%;bottom:6vh;transform:translateX(-50%);font:400 12px var(--font-dm-mono);letter-spacing:.2em;color:#fff;z-index:30}
 @media (max-width:760px){.tile{width:150px;height:200px;left:-75px;top:-100px}.tile b{font-size:36px}#cta{font-size:5vw}.lab{font-size:2.4vw}nav{font-size:3.2vw}}
 @media (pointer:fine){*{cursor:none!important}}
-#scroller{height:1960vh}
+#scroller{height:2235vh}
 #brand,#tag{color:#050505}.gap{width:.26em}
 #hero .l1,#hero .l2{font-size:4.7vw}#hero .l1{left:24vw;top:43vh}#hero .l2{left:45vw;top:54vh}
 #star{opacity:0;left:0;top:0;width:100px;z-index:42;filter:none;pointer-events:none}
@@ -110,7 +101,6 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .cpn .rip{position:absolute;left:25%;bottom:2%;writing-mode:vertical-rl;transform:rotate(180deg);font:400 .75vw var(--font-dm-mono);color:#111;z-index:3}
 .cpn:hover .a{transform:translate(-1.6vw,1.2vw) rotate(-5deg)}.cpn.torn .a{transform:translate(-14vw,30vh) rotate(-35deg);opacity:0;transition:transform 1.2s,opacity 1.2s .2s}
 .rt2{position:absolute;left:62vw;top:38vh;width:33vw;text-align:center;color:#050505}.rt2 h3{font:600 2.1vw var(--font-poppins);margin-bottom:6vh}.rt2 p{font:600 2.45vw/1.3 var(--font-poppins)}
-#phil .boxes{right:22vw;top:33vh;bottom:28vh}#phil .bx{height:7.5vw}#phil .bx:nth-child(2),#phil .bx.on{height:100%}.cap{font-size:min(1.1vw,1.9vh);max-height:19vh;overflow:hidden}.cap h3{font-size:min(2.05vw,3.4vh)}
 .ddt{background:none;border:0;border-bottom:1.5px solid #fff;color:#fff;font:400 1.35vw var(--font-poppins);padding:.7vh 0;text-align:left;display:flex;justify-content:space-between;align-items:center}.ddt span{color:#888}.dd.has .ddt span{color:#fff}
 .ddt i{font:300 2vw/1 var(--font-dm-mono);transition:transform .5s cubic-bezier(.7,0,.2,1)}.dd.open .ddt i{transform:rotate(45deg)}
 .ddp{position:absolute;left:0;right:0;top:100%;margin-top:.6vh;background:#000;border:1.5px solid #fff;clip-path:inset(0 0 100% 0);pointer-events:none;transition:clip-path .65s cubic-bezier(.7,0,.2,1)}.dd.open .ddp{clip-path:inset(0 0 0 0);pointer-events:auto}
@@ -119,7 +109,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .ddo b{font:400 .85vw var(--font-dm-mono)}.ddo span{font:700 1.65vw var(--font-inter-tight);text-transform:uppercase;letter-spacing:-.01em}.ddo em{font:400 .8vw var(--font-dm-mono);font-style:normal;color:#888;letter-spacing:.06em;transition:opacity .3s}
 .ddo:after{content:'';position:absolute;right:1.2vw;top:50%;width:2vw;height:2vw;margin-top:-1vw;background:var(--st) center/contain no-repeat;opacity:0;transform:scale(.3);transition:opacity .35s,transform .5s cubic-bezier(.2,.9,.2,1)}
 .ddo:hover{background:var(--red);color:#000;padding-left:2.2vw}.ddo:hover em{opacity:0}.ddo:hover:after{opacity:1;transform:scale(1)}
-#svc h2{font-size:min(4.2vw,7.2vh);top:4vh}
+#svc h2{font-size:min(3.6vw,6.2vh);top:4vh}
 .ddo{height:4.1vh}.ddo span{font-size:min(1.4vw,2.4vh)}.ddo b,.ddo em{font-size:min(.8vw,1.4vh)}.ddh{font-size:min(.75vw,1.3vh);padding:.8vh 1.2vw}
 .tile{width:440px;height:250px;left:-220px;top:-125px;padding:0;background:#000;border:1px solid #2a2a2a;border-radius:6px}.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vc{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(#0000,#000c);display:flex;flex-direction:column;gap:2px;color:#fff}.vc small{font:400 11px var(--font-dm-mono);letter-spacing:.14em;opacity:.8}.vc b{font:700 26px/1.05 var(--font-inter-tight);letter-spacing:-.03em}
@@ -145,18 +135,18 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 #page>*,#frame>*{position:absolute}
 #frame{position:absolute;inset:0;z-index:28;visibility:hidden;opacity:0;overflow:hidden;transform-origin:50% 50%;pointer-events:none;will-change:transform}
 /* Process / Philosophy headings flip in 3D on every visit (JS drives the rotation). */
-#phil .h2,#proc .h2{transform-origin:50% 100%;backface-visibility:hidden;transform-style:preserve-3d;will-change:transform}
+#proc .h2{transform-origin:50% 100%;backface-visibility:hidden;transform-style:preserve-3d;will-change:transform}
 @media (max-width:760px){
 .svc-stage{top:15vh;bottom:3vh;flex-direction:column;gap:2.6vh}
 .svc-media{position:relative;left:auto;top:auto;transform:none;width:82vw;height:24vh;margin:0 auto;flex:none}
 .svc-name{font-size:clamp(20px,7vw,44px)}
 .svc-view{right:3vw;font-size:2.7vw;letter-spacing:.06em}
-#svc h2{font-size:6.4vw;top:3vh}
+#svc h2{font-size:5.8vw;top:3vh}
 .ddo{height:5.6vh}.ddo span{font-size:4vw}.ddo b,.ddo em{font-size:2.6vw}
 }
 @media (prefers-reduced-motion: reduce){
 #page,#frame,#enq,#lead .wd,#lead .pill{will-change:auto}
-.bx,.bx img,.bx .t,.bx .t em,.row,.row .hd,.row .n,.cap,.fl,.cpn>div,.svc-media img,.svc-name,.svc-view,.ddp,.ddo,#cur{transition-duration:.01ms!important}
+.row,.row .hd,.row .n,.fl,.cpn>div,.svc-media img,.svc-name,.svc-view,.ddp,.ddo,#cur{transition-duration:.01ms!important}
 }
 /* Keep section content clear of the brand header (--hdr is measured by the experience hook). */
 #svc h2{top:var(--hdr,15vh)}
@@ -175,7 +165,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .svcp header{display:block;width:max-content;margin:0 auto;text-align:center;text-decoration:none}
 .svcp .wordmark{display:block;font:800 max(4.2vw,30px)/1 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;white-space:nowrap;text-decoration:none}
 .svcp .tags{display:flex;justify-content:space-between;font:500 max(1.12vw,10px) var(--font-poppins),sans-serif;margin-top:.8vh}
-.svcp h1{font:500 clamp(2rem,4.2vw,4rem)/1.05 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;text-align:center;margin:9vh 0 7vh}
+.svcp h1{font:500 clamp(1.75rem,3.6vw,3.4rem)/1.1 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;text-align:center;margin:9vh 0 7vh}
 .svcp ol{list-style:none}
 .svcp li{display:grid;grid-template-columns:1.4fr 1fr;gap:4vw;padding:5vh 0;border-top:1px solid #333}
 .svcp h2{font:800 clamp(1.8rem,4.6vw,5rem)/1 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;text-transform:uppercase}
@@ -184,11 +174,8 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 @media (max-width:760px){.svcp li{grid-template-columns:1fr;gap:2vh}}
 /* Phones: the vw-sized tagline is unreadable. */
 @media (max-width:760px){#tag{left:18vw;width:64vw;font-size:9px}}
-/* Star inside the wordmark: part of the logo, centred in the gap between the two words. */
-.gap-star{position:absolute;left:50%;top:50%;width:.66em;max-width:none;translate:-50% -50%;opacity:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 /* Process → Enquiry window dressing. */
 #enqWipe{position:absolute;left:0;top:0;width:100%;height:200%;visibility:hidden;background:#141414;z-index:1}
-#enqWipe img{position:absolute;left:50%;top:25%;width:clamp(36px,5vw,72px);translate:-50% -50%}
 .xmark{top:50%;width:22px;height:22px;margin-top:-11px;left:9vw;z-index:29;opacity:0;pointer-events:none}
 .xmark+.xmark{left:auto;right:9vw}
 .xmark::before,.xmark::after{content:'';position:absolute;left:50%;top:0;width:1px;height:100%;background:#888;rotate:45deg}
@@ -254,3 +241,12 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 @media (prefers-reduced-motion:reduce){.svcp .shot,.svcp .shot img,.svcp li h2,.svcp li .items{transition:none!important;transform:none!important}}
 /* Without motion the large wordmark is still up while the horse shows, so it sits lower. */
 @media (prefers-reduced-motion:reduce) and (orientation:landscape){#horse{top:62%;width:min(66vw,98vh)}}
+/* A fine light and dark edge keeps the cursor visible whatever passes under it. */
+#cur{box-shadow:0 0 0 1px rgba(255,255,255,.85),0 0 0 2px rgba(5,5,5,.55)}
+/* Services statement: each word rises out of its own mask. */
+.hw{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em .02em .1em;margin:-.04em -.02em -.1em}
+.hw>span{display:inline-block}
+/* Its own page has no scroll story, so the words rise as it opens. */
+.svcp .hw>span{animation:hw .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--w) * .07s)}
+@keyframes hw{from{transform:translateY(110%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.svcp .hw>span{animation:none}}
