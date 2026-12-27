@@ -176,7 +176,6 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 @media (max-width:760px){#tag{left:18vw;width:64vw;font-size:9px}}
 /* Process → Enquiry window dressing. */
 #enqWipe{position:absolute;left:0;top:0;width:100%;height:200%;visibility:hidden;background:#141414;z-index:1}
-#enqWipe img{position:absolute;left:50%;top:25%;width:clamp(36px,5vw,72px);translate:-50% -50%}
 .xmark{top:50%;width:22px;height:22px;margin-top:-11px;left:9vw;z-index:29;opacity:0;pointer-events:none}
 .xmark+.xmark{left:auto;right:9vw}
 .xmark::before,.xmark::after{content:'';position:absolute;left:50%;top:0;width:1px;height:100%;background:#888;rotate:45deg}

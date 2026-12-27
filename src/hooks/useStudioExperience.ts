@@ -209,10 +209,13 @@ export function useStudioExperience(
       document.documentElement.style.setProperty('--hdr', tagTop + tag.offsetHeight + vh + 'px');
     }
 
-    /* In the footer the nav moves up to sit just under the brand header. */
+    /* The footer lockup: brand name to the right, nav to the top of the screen. */
+    const footerBrand = {
+      x: () => window.innerWidth * 0.32,
+      y: () => window.innerHeight * 0.085,
+    };
     function footerNavY() {
-      const hdr = parseFloat(document.documentElement.style.getPropertyValue('--hdr'));
-      return -(nav.offsetTop - hdr - window.innerHeight * 0.02);
+      return -(window.innerHeight * 0.915 - nav.offsetHeight);
     }
 
     /* Where the single star sits at each part of the story. */
@@ -228,16 +231,14 @@ export function useStudioExperience(
         w: 0.66 * fs * s * (s < 1 ? 1.5 : 1),
       });
 
-      const K5 = G(HEADER_SCALE, 0, -0.036 * Y);
       return {
         K0: { x: X / 2, y: Y / 2, w: X * 0.36 },
-        K1: { x: X * 0.955, y: Y * 0.935, w: Math.max(X * 0.062, 40) },
+        K1: { x: X * 0.955, y: Y * 0.935, w: X * 0.062 },
         K2: G(1, 0, 0),
         K3: { x: X * 0.2, y: Y * 0.56, w: X * 0.296 },
         K4: { x: X * 0.5, y: Y * 0.875, w: X * 0.073 },
-        K5,
-        /* Opening: the star drops to the bottom-right. */
-        KOPEN: { x: X * 0.8, y: Y * 0.862, w: K5.w },
+        K5: G(HEADER_SCALE, 0, -0.036 * Y),
+        K6: G(HEADER_SCALE, 0.32 * X, 0.085 * Y),
         P: (k: { x: number; y: number; w: number }) => ({ x: k.x, y: k.y, scale: k.w / 100 }),
       };
     }
@@ -246,7 +247,7 @@ export function useStudioExperience(
       if (disposed) return;
       fit();
       const Y = window.innerHeight;
-      const { K0, K1, K2, K3, K4, K5, KOPEN, P } = starPositions();
+      const { K0, K1, K2, K3, K4, K5, K6, P } = starPositions();
 
       gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 0, ...P(K0) });
       gsap.to(star, { opacity: 1, duration: 1.4, delay: 0.3 });
@@ -326,7 +327,8 @@ export function useStudioExperience(
           },
           48
         );
-      S(48, 7, KOPEN);
+      /* The star rides the brand name up into the header. */
+      S(48, 7, K5);
       timeline.to('#meta,#hero', { opacity: 0, duration: 3 }, 48)
         .to('#hz', { opacity: 0, scale: 0.55, duration: 5 }, 49)
         .to('#tag', { opacity: 1, duration: 3 }, 53)
@@ -421,6 +423,9 @@ export function useStudioExperience(
         .to('#cur', { '--cc': WH, duration: 3 }, 192)
         .to('#brand,#tag', { color: '#fff', duration: 3 }, 192.2)
         .to('nav', { opacity: 0, duration: 2 }, 192.2)
+        /* Brand name and star leave together for the enquiry form. */
+        .to('#brand,#tag', { opacity: 0, duration: 2 }, 192.2)
+        .to(star, { opacity: 0, duration: 2 }, 192.2)
         .to(win, { s: 0.6, duration: 8, ease: 'power2.inOut' }, 192.2)
         .fromTo('.xmark', { opacity: 0, rotation: -45 }, { opacity: 1, rotation: 0, duration: 3 }, 194)
         .to('.xmark', { rotation: 180, duration: 9, ease: 'power1.inOut' }, 197)
@@ -442,8 +447,12 @@ export function useStudioExperience(
         197.5
       );
       /* 10 footer */
-      timeline.set(star, { ...P(K5) }, 199)
+      /* Moved while invisible, then faded back in as the footer lockup. */
+      timeline.set(brand, footerBrand, 199)
+        .set(star, { ...P(K6) }, 199)
         .to('#brand,#tag', { color: '#050505', duration: 1.5 }, 218)
+        .to('#brand', { opacity: 1, duration: 3 }, 218)
+        .to(star, { opacity: 1, duration: 3 }, 218)
         .fromTo('#foot', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 6, ease: 'power3.inOut' }, 214)
         .fromTo('#foot .ph', { scale: 1.15, yPercent: 8 }, { scale: 1, yPercent: 0, duration: 10, ease: 'power2.out' }, 214)
         .set('#foot', { pointerEvents: 'auto' }, 220)
@@ -477,7 +486,7 @@ export function useStudioExperience(
       const BK = 'rgb(5,5,5)';
 
       gsap.set('#proc .h2', { rotationX: 0 });
-      const { K1, K2, K3, K4, K5, P } = starPositions();
+      const { K1, K2, K3, K4, K5, K6, P } = starPositions();
       gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 1, ...P(K2) });
       /* No flights: the same star fades out in one place and in at the next. */
       const move = (k: typeof K1, t: number) =>
@@ -530,6 +539,7 @@ export function useStudioExperience(
 
       /* Same places as the full sequence: by the intro text, the foot of the page, the corner
          during services, and back in the wordmark from the philosophy section on. */
+      move(K5, 50);
       move(K3, 59);
       move(K4, 80);
       move(K1, 107);
@@ -577,6 +587,12 @@ export function useStudioExperience(
         .to('#enq', { opacity: 0, duration: 2 }, 213.5)
         .set('#enq', { visibility: 'hidden' }, 216);
 
+      timeline.to('#brand,#tag', { opacity: 0, duration: 2 }, 192.5)
+        .to(star, { opacity: 0, duration: 2 }, 192.5)
+        .set(brand, footerBrand, 199)
+        .set(star, { ...P(K6) }, 199)
+        .to('#brand', { opacity: 1, duration: 3 }, 218)
+        .to(star, { opacity: 1, duration: 3 }, 218);
       timeline.to('nav', { opacity: 0, duration: 2 }, 192.5)
         .to('#foot', { opacity: 1, duration: 4 }, 214)
         .set('#foot', { pointerEvents: 'auto' }, 220)
@@ -656,9 +672,12 @@ export function useStudioExperience(
     window.addEventListener(PHILOSOPHY_SEEK, onPhilSeek);
 
     const W0 = window.innerWidth;
+    const H0 = window.innerHeight;
+    /* Phone toolbars change the height while scrolling, so only mouse screens rebuild for it. */
+    const fine = window.matchMedia('(pointer:fine)').matches;
     let resizeTimer: number | undefined;
     const onResize = () => {
-      if (window.innerWidth !== W0) {
+      if (window.innerWidth !== W0 || (fine && window.innerHeight !== H0)) {
         clearTimeout(resizeTimer);
         resizeTimer = window.setTimeout(() => window.location.reload(), 300);
       }

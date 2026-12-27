@@ -43,9 +43,7 @@ export function Stage() {
       <BrandHeader />
       {/* Window for Process → Enquiry: a dark panel, then the form, rise inside it. */}
       <div id="frame">
-        <div id="enqWipe" aria-hidden="true">
-          <img src={ASSETS.star} alt="" />
-        </div>
+        <div id="enqWipe" aria-hidden="true" />
         <EnquirySection />
       </div>
       <i className="xmark" aria-hidden="true" />
