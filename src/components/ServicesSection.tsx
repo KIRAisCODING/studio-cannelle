@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { SERVICES } from '../data/content';
+import { ServicesHeadline } from './ServicesHeadline';
 
 interface ServicesProps {
   /** Service highlighted by scroll progress; hover overrides it. */
@@ -19,9 +20,7 @@ export function ServicesSection({ activeIndex = 0 }: ServicesProps) {
   return (
     <section className="sec" id="svc">
       <h2>
-        We do everything you need
-        <br />
-        To make your brand bloom
+        <ServicesHeadline />
       </h2>
       <div className="svc-stage">
         <div className="svc-media" aria-hidden="true">

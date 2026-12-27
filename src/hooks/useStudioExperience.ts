@@ -57,7 +57,6 @@ export function useStudioExperience(
     const brand = $('#brand');
     const nm = $('.nm');
     const gap = $('.gap');
-    const gapStar = $<HTMLImageElement>('.gap-star');
     const star = $('#star');
     const car = $('#carousel');
     const info = $('#info');
@@ -216,28 +215,38 @@ export function useStudioExperience(
       return -(nav.offsetTop - hdr - window.innerHeight * 0.02);
     }
 
-    function build() {
-      if (disposed) return;
-      fit();
+    /* Where the single star sits at each part of the story. */
+    function starPositions() {
       const X = window.innerWidth;
       const Y = window.innerHeight;
       const top = brand.offsetTop;
 
+      /* In the wordmark's gap, with the brand scaled by s and moved by tx, ty. */
       const G = (s: number, tx: number, ty: number) => ({
         x: X / 2 + tx + (home.x - X / 2) * s,
         y: top + ty + (home.y - top) * s,
         w: 0.66 * fs * s * (s < 1 ? 1.5 : 1),
       });
 
-      const K0 = { x: X / 2, y: Y / 2, w: X * 0.36 };
-      const K1 = { x: X * 0.955, y: Y * 0.935, w: Math.max(X * 0.062, 40) };
-      const K2 = G(1, 0, 0);
-      const K3 = { x: X * 0.2, y: Y * 0.56, w: X * 0.296 };
-      const K4 = { x: X * 0.5, y: Y * 0.875, w: X * 0.073 };
       const K5 = G(HEADER_SCALE, 0, -0.036 * Y);
-      /* Opening: the star drops to the bottom-right. */
-      const KOPEN = { x: X * 0.8, y: Y * 0.862, w: K5.w };
-      const P = (k: { x: number; y: number; w: number }) => ({ x: k.x, y: k.y, scale: k.w / 100 });
+      return {
+        K0: { x: X / 2, y: Y / 2, w: X * 0.36 },
+        K1: { x: X * 0.955, y: Y * 0.935, w: Math.max(X * 0.062, 40) },
+        K2: G(1, 0, 0),
+        K3: { x: X * 0.2, y: Y * 0.56, w: X * 0.296 },
+        K4: { x: X * 0.5, y: Y * 0.875, w: X * 0.073 },
+        K5,
+        /* Opening: the star drops to the bottom-right. */
+        KOPEN: { x: X * 0.8, y: Y * 0.862, w: K5.w },
+        P: (k: { x: number; y: number; w: number }) => ({ x: k.x, y: k.y, scale: k.w / 100 }),
+      };
+    }
+
+    function build() {
+      if (disposed) return;
+      fit();
+      const Y = window.innerHeight;
+      const { K0, K1, K2, K3, K4, K5, KOPEN, P } = starPositions();
 
       gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 0, ...P(K0) });
       gsap.to(star, { opacity: 1, duration: 1.4, delay: 0.3 });
@@ -317,7 +326,6 @@ export function useStudioExperience(
           },
           48
         );
-      timeline.to(gapStar, { scale: 1.5, duration: 7, ease: 'power3.inOut' }, 48);
       S(48, 7, KOPEN);
       timeline.to('#meta,#hero', { opacity: 0, duration: 3 }, 48)
         .to('#hz', { opacity: 0, scale: 0.55, duration: 5 }, 49)
@@ -347,7 +355,13 @@ export function useStudioExperience(
       /* Out of the way of the list's See all link, then back. */
       S(105, 4, K1);
       S(131, 4, K4);
-      timeline.fromTo('#svc h2', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 3 }, 109)
+      /* The statement rises word by word as the section arrives. */
+      timeline.fromTo(
+        '#svc h2 .hw > span',
+        { yPercent: 110, opacity: 0 },
+        { yPercent: 0, opacity: 1, stagger: 0.18, duration: 2.6, ease: 'power3.out' },
+        107.6
+      )
         .to('#svc h2', { opacity: 0, duration: 2 }, 127);
       const svcState = { i: 0 };
       timeline.to(
@@ -407,7 +421,6 @@ export function useStudioExperience(
         .to('#cur', { '--cc': WH, duration: 3 }, 192)
         .to('#brand,#tag', { color: '#fff', duration: 3 }, 192.2)
         .to('nav', { opacity: 0, duration: 2 }, 192.2)
-        .to(star, { opacity: 0, duration: 2 }, 192.2)
         .to(win, { s: 0.6, duration: 8, ease: 'power2.inOut' }, 192.2)
         .fromTo('.xmark', { opacity: 0, rotation: -45 }, { opacity: 1, rotation: 0, duration: 3 }, 194)
         .to('.xmark', { rotation: 180, duration: 9, ease: 'power1.inOut' }, 197)
@@ -436,7 +449,6 @@ export function useStudioExperience(
         .set('#foot', { pointerEvents: 'auto' }, 220)
         .set(nav, { y: () => footerNavY() }, 217)
         .to('nav', { opacity: 1, duration: 3 }, 218)
-        .to(star, { opacity: 1, duration: 3 }, 218)
         .to('#cta', { opacity: 1, duration: 3 }, 222)
         .set('#cta', { pointerEvents: 'auto' }, 223)
         .to({}, { duration: 4 }, 224);
@@ -465,8 +477,14 @@ export function useStudioExperience(
       const BK = 'rgb(5,5,5)';
 
       gsap.set('#proc .h2', { rotationX: 0 });
-      gsap.set(star, { xPercent: -50, yPercent: -50, x: window.innerWidth / 2, y: window.innerHeight / 2, scale: window.innerWidth * 0.0036 });
-      gsap.set(gapStar, { scale: 1 });
+      const { K1, K2, K3, K4, K5, P } = starPositions();
+      gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 1, ...P(K2) });
+      /* No flights: the same star fades out in one place and in at the next. */
+      const move = (k: typeof K1, t: number) =>
+        timeline
+          .to(star, { opacity: 0, duration: 1 }, t - 1)
+          .set(star, P(k), t)
+          .to(star, { opacity: 1, duration: 1, immediateRender: false }, t);
       gsap.set(nav, { opacity: 0 });
       gsap.set('#hero', { opacity: 0 });
       gsap.set('.nm .w i', { opacity: 1, yPercent: 0 });
@@ -486,7 +504,6 @@ export function useStudioExperience(
       };
 
       timeline.to('#hint', { opacity: 0, duration: 2 }, 0)
-        .to(star, { opacity: 0, duration: 3 }, 1)
         .fromTo('#hz', { opacity: 0 }, { opacity: 1, duration: 3 }, 3)
         .to('#hz', { opacity: 0, duration: 3 }, 48)
         .to('#hero', { opacity: 1, duration: 2 }, 34)
@@ -494,7 +511,6 @@ export function useStudioExperience(
         .to('#meta', { opacity: 1, duration: 2 }, 35)
         .to('#meta', { opacity: 0, duration: 2 }, 48)
         .set(brand, { scale: HEADER_SCALE, y: () => -window.innerHeight * 0.036 }, 50)
-        .set(gapStar, { scale: 1.5 }, 50)
         .to('#tag', { opacity: 1, duration: 2 }, 50)
         .to('#brand,#tag', { color: '#fff', duration: 3 }, 77)
         .to('#brand,#tag', { color: '#050505', duration: 3 }, 131)
@@ -512,6 +528,13 @@ export function useStudioExperience(
         .to('#carousel', { opacity: 1, duration: 3 }, 82)
         .to('#carousel', { opacity: 0, duration: 3 }, 104);
 
+      /* Same places as the full sequence: by the intro text, the foot of the page, the corner
+         during services, and back in the wordmark from the philosophy section on. */
+      move(K3, 59);
+      move(K4, 80);
+      move(K1, 107);
+      move(K4, 133);
+      move(K5, 152);
       show('#svc', 107, 131);
       timeline.fromTo('#svc h2', { opacity: 0 }, { opacity: 1, duration: 2 }, 109)
         .to('#svc h2', { opacity: 0, duration: 2 }, 127);
@@ -563,7 +586,6 @@ export function useStudioExperience(
         .set('#cta', { pointerEvents: 'auto' }, 223)
         .to({}, { duration: 4 }, 224);
       timeline.shiftChildren(EXTRA, true, 176);
-
       timeline.shiftChildren(SHIFT, true, 77);
       tl = timeline;
     }
@@ -632,23 +654,6 @@ export function useStudioExperience(
     const onPhilSeek = (e: Event) =>
       scrollToTime(PHIL_HOLDS[(e as CustomEvent<number>).detail] + SHIFT, 'auto');
     window.addEventListener(PHILOSOPHY_SEEK, onPhilSeek);
-
-    /* The wordmark keeps its own star once the travelling one has arrived there. While the
-       two would overlap, only the wordmark's is shown. */
-    const dockTicker = () => {
-      if (!tl) return;
-      const docked = reduce || tl.time() >= 37.5;
-      gapStar.style.opacity = docked ? '1' : '0';
-      let overlapping = false;
-      if (docked) {
-        const a = gapStar.getBoundingClientRect();
-        const b = star.getBoundingClientRect();
-        const off = Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2);
-        overlapping = off < a.width * 0.6;
-      }
-      star.style.visibility = overlapping ? 'hidden' : '';
-    };
-    gsap.ticker.add(dockTicker);
 
     const W0 = window.innerWidth;
     let resizeTimer: number | undefined;
@@ -756,7 +761,6 @@ export function useStudioExperience(
       gsap.ticker.remove(philTicker);
       window.removeEventListener(PHILOSOPHY_SEEK, onPhilSeek);
       gsap.ticker.remove(flipTicker);
-      gsap.ticker.remove(dockTicker);
       gsap.ticker.remove(dustTicker);
       if (footTween) footTween.kill();
       ctx.revert();
