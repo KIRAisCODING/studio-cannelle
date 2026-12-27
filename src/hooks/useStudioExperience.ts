@@ -382,7 +382,7 @@ export function useStudioExperience(
       sec('#ref', 135, 149);
       timeline.fromTo('.cpn', { y: () => window.innerHeight * 0.3, rotation: -30 }, { y: 0, rotation: -11, duration: 5, ease: 'power3.out' }, 136);
       /* 8 white -> crimson : philosophy, star returns to the title */
-      bg('#780013', 150, WH);
+      bg('#d82113', 150, WH);
       timeline.to('#brand,#tag,nav a', { color: '#f0ede5', duration: 5 }, 150)
         /* Back to the red page and dark type before Process. */
         .to('#brand,#tag,nav a', { color: '#050505', duration: 1 }, 176)

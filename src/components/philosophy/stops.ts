@@ -18,7 +18,7 @@ export const PHILOSOPHY_STOPS: PhilosophyStop[] = [
     phrase: 'Know what makes you different.',
     side: 'left',
     image: { src: '/assets/philosophy/01.webp', width: 735, height: 976, alt: 'Black horse seen from behind, head turned to the right' },
-    background: 'linear-gradient(100deg, #69000a, #83000f)',
+    background: '#d82113',
   },
   {
     name: 'Craft',
@@ -28,7 +28,7 @@ export const PHILOSOPHY_STOPS: PhilosophyStop[] = [
     phrase: 'Make every detail matter.',
     side: 'right',
     image: { src: '/assets/philosophy/02.webp', width: 736, height: 1104, alt: 'Close view of the black horse’s face, mane in motion' },
-    background: 'linear-gradient(100deg, #821f19, #96291f)',
+    background: '#d82113',
   },
   {
     name: 'Momentum',
@@ -38,7 +38,7 @@ export const PHILOSOPHY_STOPS: PhilosophyStop[] = [
     phrase: 'Always moving forward.',
     side: 'right',
     image: { src: '/assets/philosophy/03.webp', width: 736, height: 920, alt: 'Black horse seen from behind, head turned to the left' },
-    background: 'linear-gradient(100deg, #780f16, #7b1016)',
+    background: '#d82113',
   },
   {
     name: 'Presence',
@@ -48,6 +48,6 @@ export const PHILOSOPHY_STOPS: PhilosophyStop[] = [
     phrase: 'Make your presence unmistakable.',
     side: 'left',
     image: { src: '/assets/philosophy/04.webp', width: 736, height: 1313, alt: 'Black horse rearing with its front legs raised' },
-    background: 'linear-gradient(180deg, #730a16 0%, #8c0c1b 50%, #bd0f23 100%)',
+    background: '#d82113',
   },
 ];
