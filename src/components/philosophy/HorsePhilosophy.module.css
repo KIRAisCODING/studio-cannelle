@@ -5,8 +5,8 @@
 
 /* Depth, back to front: far titles 1, horse 2, near titles 3, text 4. */
 .ring{position:absolute;inset:0;pointer-events:none}
-/* Black everywhere; a fine edge in the page's own red keeps the titles legible across the horse. */
-.ring span{position:absolute;left:50%;top:74%;font:800 clamp(20px,2.7vw,48px)/1 var(--font-inter-tight),sans-serif;letter-spacing:.05em;color:#050505;-webkit-text-stroke:.16em #d82113;paint-order:stroke fill;white-space:pre;will-change:transform}
+/* The orbiting titles are white; the rest of the section stays black. */
+.ring span{position:absolute;left:50%;top:74%;font:800 clamp(20px,2.7vw,48px)/1 var(--font-inter-tight),sans-serif;letter-spacing:.05em;color:#fff;white-space:pre;will-change:transform}
 .ring .index{font:500 clamp(11px,1.15vw,20px)/1 var(--font-dm-mono),monospace;margin-right:.6em;padding-right:.8em}
 
 /* One block beside the horse: headline, then description. */
