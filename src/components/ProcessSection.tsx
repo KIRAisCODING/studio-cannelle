@@ -14,7 +14,6 @@ export function ProcessSection() {
           <div
             key={step.num}
             className={`row${activeIdx === i ? ' on' : ''}`}
-            data-c="READ MORE"
             onMouseEnter={() => setActiveIdx(i)}
           >
             <div className="hd">

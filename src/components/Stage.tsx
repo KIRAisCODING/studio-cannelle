@@ -11,6 +11,7 @@ import { FooterSection } from './FooterSection';
 import { HeroSection } from './HeroSection';
 import { HorseStage } from './HorseStage';
 import { IntroSection } from './IntroSection';
+import { Loader } from './Loader';
 import { Navigation } from './Navigation';
 import { PhilosophySection } from './PhilosophySection';
 import { ProcessSection } from './ProcessSection';
@@ -41,11 +42,8 @@ export function Stage() {
         <div id="hint">SCROLL ↓</div>
       </div>
       <BrandHeader />
-      {/* Black frame: logo panel rises, enquiry form slides up, then the frame fills the screen. */}
+      {/* Black frame: enquiry form slides up, then the frame fills the screen. */}
       <div id="frame">
-        <div id="enqLogo" aria-hidden="true">
-          <div className="lpm">STUDIO CANNELLE</div>
-        </div>
         <EnquirySection />
       </div>
       <FooterSection />
@@ -54,6 +52,7 @@ export function Stage() {
       <div id="star">
         <img src={ASSETS.star} alt="" />
       </div>
+      <Loader />
       <div id="cur" style={{ '--cc': 'rgb(5,5,5)' } as CSSProperties} />
     </main>
   );

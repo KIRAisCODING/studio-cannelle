@@ -20,7 +20,7 @@ export const INTRO_TEXT =
   'Studio Cannelle is a Creative Agency of bold {1} creators that make you stand out and increase online presence globally with {2} cutting edge technology.';
 
 export interface Service {
-  title: [string, string];
+  title: string;
   items: string[];
   /** Preview still. No service-specific art exists yet; these reuse project posters. */
   image: string;
@@ -52,7 +52,19 @@ export interface ServiceOption {
 
 export const SERVICES: Service[] = [
   {
-    title: ['Brand', 'Identity'],
+    title: 'Creative Direction',
+    image: '/assets/videos/03-bombay-bug.jpg',
+    items: [
+      'Art Direction',
+      'Campaign Concepts',
+      'Visuals',
+      'Social Media Systems',
+      'Photography Direction',
+      'Launch Campaigns',
+    ],
+  },
+  {
+    title: 'Branding',
     image: '/assets/videos/01-lockin.jpg',
     items: [
       'Logo Design',
@@ -60,34 +72,42 @@ export const SERVICES: Service[] = [
       'Moodboards',
       'Brand Guidelines',
       'Brand Books',
-      'Logos',
       'Business Cards',
     ],
   },
   {
-    title: ['Digital', 'Experiences'],
+    title: 'UI/UX Design',
     image: '/assets/videos/02-shortlist.jpg',
     items: [
       'Website Design',
-      'Development',
       'Website Redesigns',
       'Landing Pages',
-      'UI/UX Design',
+      'Development',
       'Motion Design',
       'Responsive Design',
     ],
   },
   {
-    title: ['Creative', 'Direction'],
-    image: '/assets/videos/03-bombay-bug.jpg',
+    title: 'Content',
+    image: '/assets/videos/04-portfolio.jpg',
     items: [
-      'Art Direction',
-      'Campaign Concepts',
-      'Visuals',
-      'Social Media Systems',
+      'Content Strategy',
+      'Copywriting',
+      'Social Media Content',
+      'Photography',
+      'Video and Reels',
       'Promotional Creatives',
-      'Photography Direction',
-      'Launch Campaigns',
+    ],
+  },
+  {
+    title: 'Packaging Design',
+    image: '/assets/videos/01-lockin.jpg',
+    items: [
+      'Packaging Concepts',
+      'Label Design',
+      'Box and Pouch Design',
+      'Print-ready Artwork',
+      'Product Mockups',
     ],
   },
 ];
@@ -175,10 +195,12 @@ export const PROCESS_STEPS: ProcessStep[] = [
 ];
 
 export const SERVICE_OPTIONS: ServiceOption[] = [
-  { num: '01', value: 'Brand Identity', meta: 'LOGOS · SYSTEMS · GUIDELINES' },
-  { num: '02', value: 'Digital Experiences', meta: 'WEB · UI/UX · MOTION' },
-  { num: '03', value: 'Creative Direction', meta: 'CAMPAIGNS · VISUALS · ART' },
-  { num: '04', value: 'Something else', meta: 'TELL US THE RECIPE' },
+  { num: '01', value: 'Creative Direction', meta: 'CAMPAIGNS · VISUALS · ART' },
+  { num: '02', value: 'Branding', meta: 'LOGOS · SYSTEMS · GUIDELINES' },
+  { num: '03', value: 'UI/UX Design', meta: 'WEB · APPS · MOTION' },
+  { num: '04', value: 'Content', meta: 'COPY · SOCIAL · VIDEO' },
+  { num: '05', value: 'Packaging Design', meta: 'LABELS · BOXES · MOCKUPS' },
+  { num: '06', value: 'Something else', meta: 'TELL US THE RECIPE' },
 ];
 
 export const openMailto = (subject: string, body?: string) => {

@@ -131,7 +131,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 #enqf input,#enqf select,.ddt{font-size:min(1.1vw,1.9vh);padding:.5vh 0}.ddt i{font-size:min(1.6vw,2.8vh)}
 #enqf button{font-size:min(1.1vw,1.9vh);padding:.9vh 1.6vw;margin-top:.4vh}
 #enqf .ddt{border:0;border-bottom:1.5px solid #fff;border-radius:0;width:100%;align-self:stretch;margin-top:0;padding:.5vh 0}#enqf .ddt:hover{background:none;border-color:#fff}
-.ddo{height:4.6vh}.ddo span{font-size:min(1.4vw,2.4vh)}.ddo b,.ddo em{font-size:min(.8vw,1.4vh)}.ddh{font-size:min(.75vw,1.3vh);padding:.8vh 1.2vw}
+.ddo{height:4.1vh}.ddo span{font-size:min(1.4vw,2.4vh)}.ddo b,.ddo em{font-size:min(.8vw,1.4vh)}.ddh{font-size:min(.75vw,1.3vh);padding:.8vh 1.2vw}
 .tile{width:440px;height:250px;left:-220px;top:-125px;padding:0;background:#000;border:1px solid #2a2a2a;border-radius:6px}.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vc{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(#0000,#000c);display:flex;flex-direction:column;gap:2px;color:#fff}.vc small{font:400 11px var(--font-dm-mono);letter-spacing:.14em;opacity:.8}.vc b{font:700 26px/1.05 var(--font-inter-tight);letter-spacing:-.03em}
 #cg{position:absolute;inset:0;width:100%;height:100%}.ctl,.ctr,.cbr{position:absolute;font:400 15px var(--font-poppins);color:#fff}.ctl{left:3vw;top:14vh}.ctr{right:3vw;top:14vh;text-decoration:underline;text-underline-offset:4px}.cbr{right:3vw;bottom:6.5vh}
@@ -154,8 +154,6 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 #page{position:absolute;inset:0;overflow:hidden;background:transparent;transform-origin:50% 50%;z-index:5;will-change:transform,opacity}
 #page>*,#frame>*{position:absolute}
 #frame{position:absolute;inset:0;z-index:28;visibility:hidden;opacity:0;background:#000;border-radius:28px;overflow:hidden;transform:scale(.72);transform-origin:50% 50%;pointer-events:none;will-change:transform,opacity;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 24px 80px rgba(0,0,0,.55)}
-#enqLogo{position:absolute;inset:0;z-index:1;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:0 6vw;will-change:transform}
-.lpm{font:800 100px/.9 var(--font-inter-tight),Helvetica,Arial,sans-serif;letter-spacing:-.055em;text-transform:uppercase;white-space:nowrap;color:var(--ink)}
 /* Enquiry form: centred in the frame, scrolls when the viewport is short. */
 #enq{position:absolute;inset:0;z-index:2;background:#000;visibility:hidden;opacity:0;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding:max(4vh,18px) 5vw;text-align:center;pointer-events:auto;will-change:transform,opacity;-webkit-overflow-scrolling:touch}
 #enq .enq-in{width:100%;max-width:920px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(1.6vh,3.2vh,3.6vh)}
@@ -177,9 +175,37 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 #enq #enqf input,#enq #enqf .ddt{font-size:3.6vw}
 #enq #enqf button[type=submit]{font-size:3.8vw}
 .ddo{height:5.6vh}.ddo span{font-size:4vw}.ddo b,.ddo em{font-size:2.6vw}
-#enqLogo{padding:0 7vw}
 }
 @media (prefers-reduced-motion: reduce){
-#page,#frame,#enqLogo,#enq,#lead .wd,#lead .pill{will-change:auto}
+#page,#frame,#enq,#lead .wd,#lead .pill{will-change:auto}
 .bx,.bx img,.bx .t,.bx .t em,.row,.row .hd,.row .n,.cap,.fl,.cpn>div,.svc-media img,.svc-name,.svc-view,.ddp,.ddo,#cur{transition-duration:.01ms!important}
 }
+/* Loading screen. */
+#loader{inset:0;z-index:98;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.12),transparent 22vw),var(--red);display:flex;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
+#loader img{width:max(38.5vw,220px);height:auto}
+#loader.done{opacity:0;visibility:hidden;pointer-events:none}
+/* Keep section content clear of the brand header (--hdr is measured by the experience hook). */
+#svc h2{top:var(--hdr,15vh)}
+.svc-stage{top:calc(var(--hdr,15vh) + min(4.2vw,7.2vh) * 2.2);bottom:2vh;flex-direction:column;gap:1.6vh}
+.svc-name{font-size:min(5.6vw,8.4vh)}
+.svc-all{pointer-events:auto;color:#fff;font:500 clamp(.7rem,.95vw,1rem) var(--font-dm-mono),monospace;letter-spacing:.14em;text-transform:uppercase;text-underline-offset:5px}
+#enq{top:var(--hdr,15vh);padding-top:1vh}
+@media (max-width:760px){
+.svc-stage{top:calc(var(--hdr,15vh) + 17vw);gap:1.6vh}
+.svc-media{height:18vh}
+.svc-name{font-size:clamp(20px,7vw,44px)}
+.svc-all{font-size:3vw}
+}
+/* Extended services page: a normal scrolling page with the system cursor. */
+.svcp{min-height:100vh;background:#000;color:#fff;padding:4.4vh 5vw 10vh}
+.svcp,.svcp *{cursor:auto!important}.svcp a{cursor:pointer!important;color:inherit}
+.svcp header{display:block;width:max(32.8vw,240px);margin:0 auto;text-align:center;text-decoration:none}
+.svcp .wordmark{display:block;font:800 max(4.2vw,30px)/1 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;white-space:nowrap;text-decoration:none}
+.svcp .tags{display:flex;justify-content:space-between;font:500 max(1.12vw,10px) var(--font-poppins),sans-serif;margin-top:.8vh}
+.svcp h1{font:500 clamp(2rem,4.2vw,4rem)/1.05 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;text-align:center;margin:9vh 0 7vh}
+.svcp ol{list-style:none}
+.svcp li{display:grid;grid-template-columns:1.4fr 1fr;gap:4vw;padding:5vh 0;border-top:1px solid #333}
+.svcp h2{font:800 clamp(1.8rem,4.6vw,5rem)/1 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;text-transform:uppercase}
+.svcp .items{font:400 clamp(.95rem,1.2vw,1.2rem)/2 var(--font-poppins),sans-serif;color:#bbb}
+.svcp .actions{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;border-top:1px solid #333;padding-top:5vh;font:400 14px var(--font-dm-mono),monospace;letter-spacing:.12em;text-transform:uppercase}
+@media (max-width:760px){.svcp li{grid-template-columns:1fr;gap:2vh}}

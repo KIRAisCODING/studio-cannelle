@@ -23,6 +23,9 @@ void main(){float asp=uRes.x/uRes.y;vec2 p=(vUv-.5)*2.;p.x*=asp;float xn=clamp(p
  col/=5.;col+=v*.16*xn*xn*vec3(sin(xn*7.+uTime),sin(xn*7.+2.1+uTime),sin(xn*7.+4.2+uTime))*.4;col=mix(col,vec3(.05),v*.3*xn*xn);
  float aC=smoothstep(cw*.5,cw*.5-.008,abs(lx)),aW=smoothstep(hv,hv-.012,abs(p.y));gl_FragColor=vec4(col,aC*aW);}`;
 
+/** Size of the brand name once it has settled at the top of the page. */
+const HEADER_SCALE = 0.345;
+
 const snap = (v: number) => {
   const f = Math.floor(v);
   const x = Math.min(1, Math.max(0, (v - f - 0.35) / 0.3));
@@ -62,7 +65,7 @@ export function useStudioExperience(
     const page = $('#page');
     const frame = $('#frame');
     const enq = $('#enq');
-    const lpm = $('.lpm');
+    const tag = $('#tag');
     const nav = $('nav');
 
     document.documentElement.style.setProperty('--st', `url("${starImg.src}")`);
@@ -195,9 +198,17 @@ export function useStudioExperience(
       home.x = brand.offsetLeft + nm.offsetLeft + gap.offsetLeft + gap.offsetWidth / 2;
       home.y = brand.offsetTop + nm.offsetTop + gap.offsetTop + gap.offsetHeight / 2;
 
-      // The rising logo panel inside the black frame.
-      lpm.style.fontSize = '100px';
-      lpm.style.fontSize = (100 * (window.innerWidth * 0.84)) / lpm.offsetWidth + 'px';
+      // The header the brand settles into: tagline under the name, content below both.
+      const vh = window.innerHeight / 100;
+      const tagTop = brand.offsetTop - 3.6 * vh + nm.offsetHeight * HEADER_SCALE + 0.8 * vh;
+      tag.style.top = tagTop + 'px';
+      document.documentElement.style.setProperty('--hdr', tagTop + tag.offsetHeight + vh + 'px');
+    }
+
+    /* In the footer the nav moves up to sit just under the brand header. */
+    function footerNavY() {
+      const hdr = parseFloat(document.documentElement.style.getPropertyValue('--hdr'));
+      return -(nav.offsetTop - hdr - window.innerHeight * 0.02);
     }
 
     function build() {
@@ -217,10 +228,9 @@ export function useStudioExperience(
       const K2 = G(1, 0, 0);
       const K3 = { x: X * 0.2, y: Y * 0.56, w: X * 0.296 };
       const K4 = { x: X * 0.5, y: Y * 0.875, w: X * 0.073 };
-      const K5 = G(0.345, 0, -0.036 * Y);
-      /* Opening: the logo shrinks to the bottom-right. */
+      const K5 = G(HEADER_SCALE, 0, -0.036 * Y);
+      /* Opening: the star drops to the bottom-right. */
       const KOPEN = { x: X * 0.8, y: Y * 0.862, w: K5.w };
-      const K6 = G(0.345, 0.32 * X, 0.085 * Y);
       const P = (k: { x: number; y: number; w: number }) => ({ x: k.x, y: k.y, scale: k.w / 100 });
 
       gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 0, ...P(K1) });
@@ -279,13 +289,12 @@ export function useStudioExperience(
         .to('#hero .l1 span,#hero .l2 span', { yPercent: 0, stagger: 0.8, duration: 3, ease: 'power3.out' }, 34)
         .to('nav', { yPercent: 0, duration: 4, ease: 'power3.out' }, 36)
         .to('#hero p', { opacity: 1, duration: 3 }, 37)
-        /* 3 header state: logo shrinks to bottom-right (reverses with scroll) */
+        /* 3 header state: the brand settles at the top and stays there (reverses with scroll) */
         .to(
           brand,
           {
-            scale: 0.345,
-            x: KOPEN.x - (brand.offsetLeft + brand.offsetWidth / 2),
-            y: KOPEN.y - (brand.offsetTop + (nm.offsetHeight * 0.345) / 2),
+            scale: HEADER_SCALE,
+            y: -Y * 0.036,
             duration: 7,
             ease: 'power3.inOut',
           },
@@ -316,8 +325,10 @@ export function useStudioExperience(
         .to('#carousel', { scale: 2.6, opacity: 0, duration: 5, ease: 'power3.in' }, 104);
       /* 6 services: centred list, scroll highlights one */
       sec('#svc', 107, 131, 0);
-      timeline.to('#brand,#tag', { opacity: 0, duration: 2 }, 107)
-        .fromTo('#svc h2', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 3 }, 109)
+      /* Out of the way of the list's See all link, then back. */
+      S(105, 4, K1);
+      S(131, 4, K4);
+      timeline.fromTo('#svc h2', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 3 }, 109)
         .to('#svc h2', { opacity: 0, duration: 2 }, 127);
       const svcState = { i: 0 };
       timeline.to(
@@ -334,12 +345,11 @@ export function useStudioExperience(
       );
       /* 7 black -> white : referral */
       bg('#ffffff', 131, BK);
+      timeline.to('#brand,#tag', { color: '#050505', duration: 5 }, 131);
       sec('#ref', 135, 149);
       timeline.fromTo('.cpn', { y: () => window.innerHeight * 0.3, rotation: -30 }, { y: 0, rotation: -11, duration: 5, ease: 'power3.out' }, 136);
-      /* 8 white -> red : philosophy, logo returns to the title */
+      /* 8 white -> red : philosophy, star returns to the title */
       bg('#d82113', 150, BK);
-      timeline.to('#brand,#tag', { opacity: 1, duration: 3 }, 151).to('#brand,#tag', { color: '#050505', duration: 4 }, 150);
-      timeline.set(brand, { x: 0, y: () => -window.innerHeight * 0.036 }, 148);
       S(151, 8, K5);
       timeline.to('nav', { opacity: 1, duration: 3 }, 155);
       sec('#phil', 156, 176);
@@ -353,38 +363,37 @@ export function useStudioExperience(
         177.5
       );
       /* 9 red -> black : Process → Enquiry transition
-         page shrinks into a black frame, logo panel rises, form slides up, frame fills the screen */
+         page shrinks into a black frame, form slides up, frame fills the screen */
       timeline.set('#page', { backgroundColor: '#d82113' }, 191.5)
         .set('#stage', { backgroundColor: '#000000' }, 192)
         .to('#cur', { '--cc': WH, duration: 3 }, 192)
         .to('#page', { scale: 0.72, borderRadius: '28px', duration: 5, ease: 'power3.inOut' }, 192.2)
-        .to('#brand,#tag,nav', { opacity: 0, duration: 2 }, 192.2)
+        .to('#brand,#tag', { color: '#fff', duration: 3 }, 192.2)
+        .to('nav', { opacity: 0, duration: 2 }, 192.2)
         .to(star, { opacity: 0, duration: 2 }, 192.2)
         .to('#page', { opacity: 0, duration: 1.6, ease: 'power1.in' }, 196.6)
         .set('#page', { visibility: 'hidden' }, 198.4)
         .set('#frame', { visibility: 'visible' }, 196.9)
         .to('#frame', { opacity: 1, duration: 1.5, ease: 'power1.inOut' }, 197.0)
-        .fromTo('#enqLogo', { yPercent: 112 }, { yPercent: 0, duration: 4, ease: 'power3.out' }, 198.0)
-        .set('#enq', { visibility: 'visible', opacity: 1 }, 201)
-        .to('#enqLogo', { yPercent: -112, duration: 3.8, ease: 'power3.inOut' }, 201.8)
-        .fromTo('#enq', { yPercent: 100 }, { yPercent: 0, duration: 4.4, ease: 'power3.out' }, 201.8)
-        .to('#frame', { scale: 1, borderRadius: '0px', duration: 5, ease: 'power3.inOut' }, 206)
+        .set('#enq', { visibility: 'visible', opacity: 1 }, 197.8)
+        .fromTo('#enq', { yPercent: 100 }, { yPercent: 0, duration: 4.4, ease: 'power3.out' }, 198.0)
+        .to('#frame', { scale: 1, borderRadius: '0px', duration: 5, ease: 'power3.inOut' }, 202.4)
         .to('#enq', { opacity: 0, duration: 2 }, 213.8)
         .set('#enq', { visibility: 'hidden' }, 216);
       timeline.fromTo(
         '#enq .ey,#enqf>*',
         { y: 40, opacity: 0 },
         { y: 0, opacity: 1, stagger: 0.4, duration: 3, ease: 'power3.out' },
-        202
+        198.2
       );
       /* 10 footer */
-      timeline.set(brand, { x: () => window.innerWidth * 0.32, y: () => window.innerHeight * 0.085 }, 199)
-        .set(star, { ...P(K6) }, 199)
+      timeline.set(star, { ...P(K5) }, 199)
+        .to('#brand,#tag', { color: '#050505', duration: 1.5 }, 218)
         .fromTo('#foot', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 6, ease: 'power3.inOut' }, 214)
         .fromTo('#foot .ph', { scale: 1.15, yPercent: 8 }, { scale: 1, yPercent: 0, duration: 10, ease: 'power2.out' }, 214)
         .set('#foot', { pointerEvents: 'auto' }, 220)
-        .set(nav, { y: () => -(window.innerHeight * 0.915 - nav.offsetHeight) }, 217)
-        .to('#brand,nav', { opacity: 1, duration: 3 }, 218)
+        .set(nav, { y: () => footerNavY() }, 217)
+        .to('nav', { opacity: 1, duration: 3 }, 218)
         .to(star, { opacity: 1, duration: 3 }, 218)
         .to('#cta', { opacity: 1, duration: 3 }, 222)
         .set('#cta', { pointerEvents: 'auto' }, 223)
@@ -420,7 +429,6 @@ export function useStudioExperience(
       gsap.set('#hero p', { opacity: 1 });
       gsap.set('#meta', { opacity: 0 });
       gsap.set('#tag', { opacity: 0 });
-      gsap.set('#enqLogo', { display: 'none' });
       gsap.set(frame, { opacity: 1, background: 'transparent', scale: 1, borderRadius: '0px' });
       gsap.set(enq, { opacity: 0 });
       gsap.set('#foot', { clipPath: 'none', opacity: 0, visibility: 'visible' });
@@ -437,9 +445,12 @@ export function useStudioExperience(
         .to('#hero', { opacity: 0, duration: 2 }, 48)
         .to('#meta', { opacity: 1, duration: 2 }, 35)
         .to('#meta', { opacity: 0, duration: 2 }, 48)
-        .to('#brand', { opacity: 0, duration: 2 }, 48)
-        .to('#tag', { opacity: 1, duration: 2 }, 53)
-        .to('#tag', { opacity: 0, duration: 2 }, 77)
+        .set(brand, { scale: HEADER_SCALE, y: () => -window.innerHeight * 0.036 }, 50)
+        .to('#tag', { opacity: 1, duration: 2 }, 50)
+        .to('#brand,#tag', { color: '#fff', duration: 3 }, 77)
+        .to('#brand,#tag', { color: '#050505', duration: 3 }, 131)
+        .to('#brand,#tag', { color: '#fff', duration: 3 }, 192)
+        .to('#brand,#tag', { color: '#050505', duration: 2 }, 214)
         .to(nav, { opacity: 1, duration: 2 }, 36)
         .to(nav, { opacity: 0, duration: 2 }, 54);
 
@@ -491,12 +502,11 @@ export function useStudioExperience(
         .to('#enq', { opacity: 0, duration: 2 }, 213.5)
         .set('#enq', { visibility: 'hidden' }, 216);
 
-      timeline.set(brand, { scale: 0.345, x: () => window.innerWidth * 0.32, y: () => window.innerHeight * 0.085 }, 199)
-        .to('#brand,#tag,nav', { opacity: 0, duration: 2 }, 192.5)
+      timeline.to('nav', { opacity: 0, duration: 2 }, 192.5)
         .to('#foot', { opacity: 1, duration: 4 }, 214)
         .set('#foot', { pointerEvents: 'auto' }, 220)
-        .set(nav, { y: () => -(window.innerHeight * 0.915 - nav.offsetHeight) }, 217)
-        .to('#brand,nav', { opacity: 1, duration: 3 }, 218)
+        .set(nav, { y: () => footerNavY() }, 217)
+        .to('nav', { opacity: 1, duration: 3 }, 218)
         .to('#cta', { opacity: 1, duration: 3 }, 222)
         .set('#cta', { pointerEvents: 'auto' }, 223)
         .to({}, { duration: 4 }, 224);
@@ -512,6 +522,8 @@ export function useStudioExperience(
         else build();
       });
       ScrollTrigger.refresh();
+      if (window.location.hash === '#services') scrollToTime(112 + SHIFT, 'auto');
+      if (window.location.hash === '#enquiry') scrollToTime(209 + SHIFT, 'auto');
     });
 
     /* "Process" / "Philosophy" 3D flip: X -90° → 0°, 0.8s, re-armed every visit. */
@@ -563,17 +575,14 @@ export function useStudioExperience(
     reducedQuery.addEventListener('change', onMotionPref);
 
     /* "View" in the service list scrolls to the enquiry form. */
-    const onGotoEnquiry = () => {
+    function scrollToTime(time: number, behavior: ScrollBehavior) {
       if (!tl) return;
       const d = tl.duration();
       if (!d) return;
-      const targetTime = 209 + SHIFT;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      window.scrollTo({
-        top: Math.min(1, targetTime / d) * max,
-        behavior: reduce ? 'auto' : 'smooth',
-      });
-    };
+      window.scrollTo({ top: Math.min(1, time / d) * max, behavior });
+    }
+    const onGotoEnquiry = () => scrollToTime(209 + SHIFT, reduce ? 'auto' : 'smooth');
     window.addEventListener('studio:enquiry', onGotoEnquiry);
 
     const horse = createHorseSequence();

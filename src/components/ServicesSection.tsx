@@ -27,7 +27,7 @@ export function ServicesSection({ activeIndex = 0 }: ServicesProps) {
         <div className="svc-media" aria-hidden="true">
           {SERVICES.map((service, i) => (
             <img
-              key={service.title.join(' ')}
+              key={service.title}
               src={service.image}
               alt=""
               className={i === active ? 'on' : undefined}
@@ -38,7 +38,7 @@ export function ServicesSection({ activeIndex = 0 }: ServicesProps) {
         </div>
         <ul className="svc-list" onMouseLeave={() => setHovered(null)}>
           {SERVICES.map((service, i) => {
-            const label = service.title.join(' ').toUpperCase();
+            const label = service.title.toUpperCase();
             const on = i === active;
             return (
               <li
@@ -56,6 +56,9 @@ export function ServicesSection({ activeIndex = 0 }: ServicesProps) {
             );
           })}
         </ul>
+        <a className="svc-all" href="/services">
+          See all
+        </a>
       </div>
     </section>
   );
