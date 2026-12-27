@@ -6,8 +6,8 @@
 /* Depth, back to front: far titles 1, horse 2, near titles 3, text 4. */
 .ring{position:absolute;inset:0;pointer-events:none}
 /* The orbiting titles are white; the rest of the section stays black. */
-.ring span{position:absolute;left:50%;top:74%;font:800 clamp(20px,2.7vw,48px)/1 var(--font-inter-tight),sans-serif;letter-spacing:.05em;color:#fff;white-space:pre;will-change:transform}
-.ring .index{font:500 clamp(11px,1.15vw,20px)/1 var(--font-dm-mono),monospace;margin-right:.6em;padding-right:.8em}
+.ring span{position:absolute;left:50%;top:74%;font:800 clamp(23px,3.05vw,54px)/1 var(--font-inter-tight),sans-serif;letter-spacing:.13em;color:#fff;white-space:pre;will-change:transform}
+.ring .index{font:500 clamp(12px,1.3vw,23px)/1 var(--font-dm-mono),monospace;margin-right:.6em;padding-right:.8em}
 
 /* One block beside the horse: headline, then description. */
 .copy{position:absolute;z-index:4;left:4.5vw;top:calc(max(27vh,var(--hdr,15vh)) + 9vh);width:clamp(240px,26vw,420px);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(22px);transition:opacity .3s,transform .45s,visibility 0s .3s}
@@ -26,7 +26,7 @@
 /* Phones and upright tablets: horse above, a still reading column below. Keep in step with STACKED. */
 @media (max-width:760px),(max-width:1100px) and (orientation:portrait){
 .film{-webkit-mask:linear-gradient(#000 78%,#0000);mask:linear-gradient(#000 78%,#0000)}
-.ring span{top:calc(var(--hdr,15vh) + 37vh);top:calc(var(--hdr,15vh) + 37svh);font-size:clamp(22px,6.6vw,40px)}
+.ring span{top:calc(var(--hdr,15vh) + 37vh);top:calc(var(--hdr,15vh) + 37svh);font-size:clamp(23px,7vw,44px)}
 .copy,.right{left:6vw;right:6vw;width:auto;top:calc(var(--hdr,15vh) + 45vh);top:calc(var(--hdr,15vh) + 45svh)}
 .headline{font-size:min(6.6vw,3.6vh)}
 .description{max-width:46ch;margin-top:1.2vh;font-size:clamp(13px,3.5vw,17px)}
