@@ -1,7 +1,7 @@
 .root{overflow:hidden;background:#d82113;color:#f0ede5;pointer-events:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 
 /* The clip's frame; size and pan are set from the component. */
-.film{position:absolute;left:0;z-index:2;max-width:none;pointer-events:none;will-change:transform}
+.film{position:absolute;left:0;z-index:2;max-width:none;pointer-events:none}
 
 /* Depth, back to front: far titles 1, horse 2, near titles 3, text 4. */
 .ring{position:absolute;inset:0;pointer-events:none}
