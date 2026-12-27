@@ -86,8 +86,8 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 #svc h2{position:absolute;left:0;right:0;top:4.5vh;text-align:center;color:#fff;font:500 5.5vw/1.02 var(--font-inter-tight),sans-serif;letter-spacing:-.045em}
 #svc{pointer-events:none}
 .svc-stage{position:absolute;left:0;right:0;top:19vh;bottom:4vh;display:flex;align-items:center;justify-content:center}
-.svc-media{position:absolute;left:3.2vw;top:50%;transform:translateY(-50%);width:18vw;height:clamp(130px,24vh,280px);border-radius:4px;overflow:hidden;background:#111}
-.svc-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.svc-media{position:absolute;left:3.2vw;top:50%;transform:translateY(-50%);width:18vw;height:clamp(180px,48vh,520px);overflow:hidden}
+.svc-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1.05);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 .svc-media img.on{opacity:1;transform:scale(1)}
 .svc-list{list-style:none;width:100%;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1vh;text-align:center}
 .svc-row{pointer-events:auto;position:relative;width:100%;display:flex;justify-content:center;line-height:1.02}
@@ -223,7 +223,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 /* 16px stops phones zooming the page when a field is focused. */
 #enqf input,#enqf .ddt{font-size:16px;padding:6px 0}
 #enqf button[type=submit]{font-size:15px}
-.ddo{height:38px}.ddo em{display:none}
+.ddo{height:34px}.ddo em{display:none}
 }
 /* Short screens (phones held sideways): two columns, so everything still fits. */
 @media (max-height:540px){
@@ -232,9 +232,27 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 #enq .ey p{display:none}
 #enqf{width:min(100%,680px);display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
 #enqf button[type=submit]{grid-column:1/-1;justify-self:center}
-.ddh{display:none}.ddo{height:28px}.ddp{display:grid;grid-template-columns:1fr 1fr}.ddo em{display:none}
+.ddh{display:none}.ddo{height:27px}.ddp{display:grid;grid-template-columns:1fr 1fr}.ddo em{display:none}
 }
 @media (prefers-reduced-motion:reduce){#enqWipe,.xmark{display:none}}
 /* The wordmark's star, sized as on the homepage header. */
 .svcp .wordmark .gap{display:inline-block;height:.74em;vertical-align:baseline}
 .svcp .wordmark img{position:absolute;left:50%;top:50%;width:.99em;max-width:none;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+/* Services page: one line per service, and its work revealed inside the row on hover.
+   Touch and narrow screens show the picture in the row instead. */
+.svcp .blurb{max-width:34ch;margin-top:1.6vh;font:400 clamp(.9rem,1.05vw,1.05rem)/1.6 var(--font-poppins),sans-serif;color:#888}
+.svcp .shot{grid-column:1/-1;margin:2vh 0 0}
+.svcp .shot img{display:block;width:auto;height:auto;max-width:100%;max-height:60vh;margin:0 auto}
+@media (hover:hover) and (min-width:1024px){
+.svcp li{position:relative;outline:0}
+.svcp li:focus-visible{outline:1px solid #888;outline-offset:-1px}
+/* Out of flow in the free side of the second column, so nothing moves and no text is covered. */
+.svcp .shot{position:absolute;grid-column:2;grid-row:1;top:-6vh;bottom:-6vh;left:13em;right:0;margin:0;z-index:2;pointer-events:none;opacity:0;clip-path:inset(100% 0 0 0);transform:translateY(28px);transition:opacity .45s ease,clip-path .8s cubic-bezier(.7,0,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.svcp .shot img{width:100%;height:100%;max-height:none;object-fit:contain;object-position:right center;transform:scale(1.14);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.svcp li h2,.svcp li .items{transition:transform .7s cubic-bezier(.2,.8,.2,1),color .4s ease}
+.svcp li:is(:hover,:focus-within) .shot{opacity:1;clip-path:inset(0 0 0 0);transform:none}
+.svcp li:is(:hover,:focus-within) .shot img{transform:none}
+.svcp li:is(:hover,:focus-within) h2{transform:translateX(.8vw)}
+.svcp li:is(:hover,:focus-within) .items{color:#fff}
+}
+@media (prefers-reduced-motion:reduce){.svcp .shot,.svcp .shot img,.svcp li h2,.svcp li .items{transition:none!important;transform:none!important}}

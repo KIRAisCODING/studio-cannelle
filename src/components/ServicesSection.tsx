@@ -25,16 +25,18 @@ export function ServicesSection({ activeIndex = 0 }: ServicesProps) {
       </h2>
       <div className="svc-stage">
         <div className="svc-media" aria-hidden="true">
-          {SERVICES.map((service, i) => (
-            <img
-              key={service.title}
-              src={service.image}
-              alt=""
-              className={i === active ? 'on' : undefined}
-              loading="eager"
-              decoding="async"
-            />
-          ))}
+          {SERVICES.map((service, i) =>
+            service.image ? (
+              <img
+                key={service.title}
+                src={service.image.src}
+                alt=""
+                className={i === active ? 'on' : undefined}
+                loading="eager"
+                decoding="async"
+              />
+            ) : null
+          )}
         </div>
         <ul className="svc-list" onMouseLeave={() => setHovered(null)}>
           {SERVICES.map((service, i) => {
