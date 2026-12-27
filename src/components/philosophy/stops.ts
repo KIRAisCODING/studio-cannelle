@@ -2,52 +2,59 @@ export interface PhilosophyStop {
   name: string;
   headline: string;
   description: string;
-  phrase: string;
+  /** Which side of the horse the text stands on. */
   side: 'left' | 'right';
-  image: { src: string; width: number; height: number; alt: string };
-  /** Matches the red of the photograph the horse was cut from. */
-  background: string;
+  /** Where the horse reaches in the clip's frame at this stop, left and right edges (0–1). */
+  horse: [number, number];
+  /** Progress at which the statement is on screen, and where its number takes you. */
+  shown: [number, number];
+  at: number;
+  /** Roll of the orbit at this angle, in degrees: the camera leaning as it travels. */
+  roll: number;
 }
+
+/** Phones and upright tablets get a stable stack. Keep in step with the stylesheet. */
+export const STACKED = '(max-width: 760px), (max-width: 1100px) and (orientation: portrait)';
 
 export const PHILOSOPHY_STOPS: PhilosophyStop[] = [
   {
     name: 'Instinct',
     headline: 'Everything begins with instinct.',
-    description:
-      'We believe great brands begin with understanding what makes them different. Before the visuals, before the website, before the noise, there is an idea worth believing in. We look beneath the surface to uncover the character, purpose and potential that make a brand truly its own.',
-    phrase: 'Know what makes you different.',
-    side: 'left',
-    image: { src: '/assets/philosophy/01.webp', width: 735, height: 976, alt: 'Black horse seen from behind, head turned to the right' },
-    background: '#d82113',
+    description: 'Every brand has something that sets it apart. We find it, define it and build from there.',
+    side: 'right',
+    horse: [0, 0.83],
+    shown: [0, 0.19],
+    at: 0.1,
+    roll: -7,
   },
   {
     name: 'Craft',
     headline: 'Character is built, not borrowed.',
-    description:
-      'Distinctiveness lives in the details. We bring strategy to life through thoughtful identities, expressive visuals and carefully considered digital experiences. Every decision has a purpose. Every element contributes to a bigger picture.',
-    phrase: 'Make every detail matter.',
+    description: 'Good ideas deserve thoughtful execution. Every detail has a reason, every choice has a purpose.',
     side: 'right',
-    image: { src: '/assets/philosophy/02.webp', width: 736, height: 1104, alt: 'Close view of the black horse’s face, mane in motion' },
-    background: '#d82113',
+    horse: [0.15, 0.775],
+    shown: [0.26, 0.43],
+    at: 0.345,
+    roll: 9,
   },
   {
     name: 'Momentum',
     headline: 'Never built to stand still.',
-    description:
-      'Brands are living things. They evolve, adapt and move forward. We create identities and digital experiences that are built to grow with the businesses behind them, helping them stay relevant without losing what makes them distinct.',
-    phrase: 'Always moving forward.',
+    description: 'Brands evolve. We create identities and digital experiences that evolve with them.',
     side: 'right',
-    image: { src: '/assets/philosophy/03.webp', width: 736, height: 920, alt: 'Black horse seen from behind, head turned to the left' },
-    background: '#d82113',
+    horse: [0.13, 0.755],
+    shown: [0.48, 0.67],
+    at: 0.58,
+    roll: -11,
   },
   {
     name: 'Presence',
     headline: 'Leave a mark without saying a word.',
-    description:
-      'The strongest identities don’t need to ask for attention. They command it through confidence, clarity and character. We create work that makes people stop, look, feel something and remember what they experienced.',
-    phrase: 'Make your presence unmistakable.',
+    description: 'We create brands that are hard to overlook and even harder to forget.',
     side: 'left',
-    image: { src: '/assets/philosophy/04.webp', width: 736, height: 1313, alt: 'Black horse rearing with its front legs raised' },
-    background: '#d82113',
+    horse: [0.25, 0.7],
+    shown: [0.75, 1],
+    at: 0.9,
+    roll: 4,
   },
 ];

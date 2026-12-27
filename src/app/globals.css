@@ -62,7 +62,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 #hint{left:50%;bottom:6vh;transform:translateX(-50%);font:400 12px var(--font-dm-mono);letter-spacing:.2em;color:#fff;z-index:30}
 @media (max-width:760px){.tile{width:150px;height:200px;left:-75px;top:-100px}.tile b{font-size:36px}#cta{font-size:5vw}.lab{font-size:2.4vw}nav{font-size:3.2vw}}
 @media (pointer:fine){*{cursor:none!important}}
-#scroller{height:2235vh}
+#scroller{height:2333vh}
 #brand,#tag{color:#050505}.gap{width:.26em}
 #hero .l1,#hero .l2{font-size:4.7vw}#hero .l1{left:24vw;top:43vh}#hero .l2{left:45vw;top:54vh}
 #star{opacity:0;left:0;top:0;width:100px;z-index:42;filter:none;pointer-events:none}
@@ -135,7 +135,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 #page>*,#frame>*{position:absolute}
 #frame{position:absolute;inset:0;z-index:28;visibility:hidden;opacity:0;overflow:hidden;transform-origin:50% 50%;pointer-events:none;will-change:transform}
 /* Process / Philosophy headings flip in 3D on every visit (JS drives the rotation). */
-#proc .h2{transform-origin:50% 100%;backface-visibility:hidden;transform-style:preserve-3d;will-change:transform}
+#phil .h2,#proc .h2{transform-origin:50% 100%;backface-visibility:hidden;transform-style:preserve-3d;will-change:transform}
 @media (max-width:760px){
 .svc-stage{top:15vh;bottom:3vh;flex-direction:column;gap:2.6vh}
 .svc-media{position:relative;left:auto;top:auto;transform:none;width:82vw;height:24vh;margin:0 auto;flex:none}
@@ -250,3 +250,5 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .svcp .hw>span{animation:hw .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--w) * .07s)}
 @keyframes hw{from{transform:translateY(110%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.svcp .hw>span{animation:none}}
+/* The Philosophy label: set exactly as Process, above the horse, readable on phones. */
+#phil .h2{z-index:5;color:var(--ink);pointer-events:none;font-size:max(11px,1.65vw)}
