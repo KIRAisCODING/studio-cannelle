@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { PROJECTS } from '../data/projects';
 import { SERVICES } from '../data/content';
-import { createHorseSequence } from './horseSequence';
+import { createInkHorse } from './inkHorse';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -72,6 +72,10 @@ export function useStudioExperience(
 
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const reduce = reducedQuery.matches;
+
+    const horse = createInkHorse();
+    /** Scroll-scrubbed part of the horse's run-up. */
+    const run = { v: 0 };
 
     /* WebGL Carousel */
     const cr = { v: 0 };
@@ -224,7 +228,8 @@ export function useStudioExperience(
         w: 0.66 * fs * s * (s < 1 ? 1.5 : 1),
       });
 
-      const K1 = { x: X * 0.95, y: Y * 0.935, w: Math.max(X * 0.062, 40) };
+      const K0 = { x: X / 2, y: Y / 2, w: X * 0.36 };
+      const K1 = { x: X * 0.955, y: Y * 0.935, w: Math.max(X * 0.062, 40) };
       const K2 = G(1, 0, 0);
       const K3 = { x: X * 0.2, y: Y * 0.56, w: X * 0.296 };
       const K4 = { x: X * 0.5, y: Y * 0.875, w: X * 0.073 };
@@ -233,7 +238,7 @@ export function useStudioExperience(
       const KOPEN = { x: X * 0.8, y: Y * 0.862, w: K5.w };
       const P = (k: { x: number; y: number; w: number }) => ({ x: k.x, y: k.y, scale: k.w / 100 });
 
-      gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 0, ...P(K1) });
+      gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 0, ...P(K0) });
       gsap.to(star, { opacity: 1, duration: 1.4, delay: 0.3 });
       gsap.set('.nm .w i', { opacity: 1, yPercent: 115 });
       gsap.set('#hero .l1 span,#hero .l2 span', { opacity: 1, yPercent: 120 });
@@ -279,8 +284,20 @@ export function useStudioExperience(
       const WH = 'rgb(255,255,255)';
       const BK = 'rgb(5,5,5)';
 
-      /* 1 horse runs (horseSequence.ts) */
+      /* 1 star moves to the corner, the ink horse appears and runs */
       timeline.to('#hint', { opacity: 0, duration: 2 }, 0);
+      S(0, 6, K1);
+      timeline
+        .fromTo(
+          '#hz',
+          { opacity: 0, scale: 1.15, yPercent: 10 },
+          { opacity: 1, scale: 1, yPercent: 0, duration: 6, ease: 'power2.out' },
+          3
+        )
+        .to(run, { v: 0.8, duration: 15 }, 9)
+        .fromTo('#hz', { xPercent: -5 }, { xPercent: 3, duration: 15 }, 9)
+        .to('#hz', { scale: 1.08, duration: 15 }, 9)
+        .to('#hz', { scale: 0.74, yPercent: -4, duration: 6, ease: 'power2.inOut' }, 24);
       /* 2 hero */
       timeline
         .to('.nm .w i', { yPercent: 0, stagger: 0.12, duration: 5, ease: 'power3.out' }, 30);
@@ -302,6 +319,7 @@ export function useStudioExperience(
         );
       S(48, 7, KOPEN);
       timeline.to('#meta,#hero', { opacity: 0, duration: 3 }, 48)
+        .to('#hz', { opacity: 0, scale: 0.55, duration: 5 }, 49)
         .to('#tag', { opacity: 1, duration: 3 }, 53)
         .to('nav', { opacity: 0, duration: 2 }, 54);
       /* 4 red -> white : intro */
@@ -421,7 +439,8 @@ export function useStudioExperience(
       const BK = 'rgb(5,5,5)';
 
       gsap.set('#phil .h2,#proc .h2', { rotationX: 0 });
-      gsap.set(star, { opacity: 0 });
+      gsap.set(star, { xPercent: -50, yPercent: -50, x: window.innerWidth / 2, y: window.innerHeight / 2, scale: window.innerWidth * 0.0036 });
+      horse.still();
       gsap.set(nav, { opacity: 0 });
       gsap.set('#hero', { opacity: 0 });
       gsap.set('.nm .w i', { opacity: 1, yPercent: 0 });
@@ -441,6 +460,9 @@ export function useStudioExperience(
       };
 
       timeline.to('#hint', { opacity: 0, duration: 2 }, 0)
+        .to(star, { opacity: 0, duration: 3 }, 1)
+        .fromTo('#hz', { opacity: 0 }, { opacity: 1, duration: 3 }, 3)
+        .to('#hz', { opacity: 0, duration: 3 }, 48)
         .to('#hero', { opacity: 1, duration: 2 }, 34)
         .to('#hero', { opacity: 0, duration: 2 }, 48)
         .to('#meta', { opacity: 1, duration: 2 }, 35)
@@ -585,8 +607,13 @@ export function useStudioExperience(
     const onGotoEnquiry = () => scrollToTime(209 + SHIFT, reduce ? 'auto' : 'smooth');
     window.addEventListener('studio:enquiry', onGotoEnquiry);
 
-    const horse = createHorseSequence();
-    const horseTicker = () => horse.update(tl ? tl.time() : 0);
+    let lastTick = performance.now();
+    const horseTicker = () => {
+      const now = performance.now();
+      const delta = (now - lastTick) / 1000;
+      lastTick = now;
+      if (tl && !reduce) horse.update(tl.time(), run.v, delta);
+    };
     gsap.ticker.add(horseTicker);
 
     /* Custom cursor */
@@ -664,7 +691,6 @@ export function useStudioExperience(
       gsap.ticker.remove(glTicker);
       gsap.ticker.remove(horseTicker);
       gsap.ticker.remove(flipTicker);
-      horse.destroy();
       gsap.ticker.remove(dustTicker);
       if (footTween) footTween.kill();
       ctx.revert();

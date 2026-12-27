@@ -11,7 +11,6 @@ import { FooterSection } from './FooterSection';
 import { HeroSection } from './HeroSection';
 import { HorseStage } from './HorseStage';
 import { IntroSection } from './IntroSection';
-import { Loader } from './Loader';
 import { Navigation } from './Navigation';
 import { PhilosophySection } from './PhilosophySection';
 import { ProcessSection } from './ProcessSection';
@@ -52,7 +51,6 @@ export function Stage() {
       <div id="star">
         <img src={ASSETS.star} alt="" />
       </div>
-      <Loader />
       <div id="cur" style={{ '--cc': 'rgb(5,5,5)' } as CSSProperties} />
     </main>
   );
