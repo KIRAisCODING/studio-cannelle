@@ -35,6 +35,8 @@ export function Stage() {
         <CarouselSection activeIndex={activeProject} />
         <IntroSection />
         <ServicesSection activeIndex={scrollService} />
+        {/* The red that spreads over Referral's white page on the way to Philosophy. */}
+        <canvas id="redReveal" aria-hidden="true" />
         <ReferralSection />
         <HorsePhilosophy />
         <ProcessSection />

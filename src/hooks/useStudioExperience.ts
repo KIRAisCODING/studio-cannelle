@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { PROJECTS } from '../data/projects';
 import { SERVICES } from '../data/content';
+import { createRedReveal } from './redReveal';
 import { PHILOSOPHY_PROGRESS, PHILOSOPHY_SEEK } from '../components/philosophy/events';
 import { createFooterScene } from './footerScene';
 import { createGallopHorse } from './gallopHorse';
@@ -255,6 +256,12 @@ export function useStudioExperience(
       };
     }
 
+    /* Referral → Philosophy: how far the red has spread over the white page. */
+    const red = { r: 0 };
+    const redLayer = createRedReveal(document.querySelector<HTMLCanvasElement>('#redReveal'));
+    const redTicker = () => redLayer.draw(red.r);
+    gsap.ticker.add(redTicker);
+
     function build() {
       if (disposed) return;
       fit();
@@ -397,7 +404,14 @@ export function useStudioExperience(
       timeline.fromTo('.cpn', { y: () => window.innerHeight * 0.3, rotation: -30 }, { y: 0, rotation: -11, duration: 5, ease: 'power3.out' }, 136);
       /* 8 white -> red : philosophy, star returns to the title. The brand name and motto stay
          black; only the nav turns light, since it crosses the black horse. */
-      bg('#d82113', 150, WH);
+      /* The red spreads from the bottom, behind the departing referral, and is complete before the
+         horse starts. Only then does the page itself turn red and the layer step aside. */
+      timeline
+        .set('#redReveal', { visibility: 'visible' }, 144.8)
+        .to(red, { r: 1, duration: 11.5, ease: 'none' }, 145)
+        .set('#stage', { backgroundColor: '#d82113' }, 156.6)
+        .set('#redReveal', { visibility: 'hidden' }, 157)
+        .to('#cur', { '--cc': WH, duration: 5 }, 150);
       timeline.to('nav a', { color: '#f0ede5', duration: 5 }, 150)
         /* Back to the red page and dark type before Process. */
         .to('nav a', { color: '#050505', duration: 1 }, 176)
@@ -760,6 +774,7 @@ export function useStudioExperience(
       gsap.ticker.remove(glTicker);
       gsap.ticker.remove(horseTicker);
       gsap.ticker.remove(philTicker);
+      gsap.ticker.remove(redTicker);
       window.removeEventListener(PHILOSOPHY_SEEK, onPhilSeek);
       gsap.ticker.remove(flipTicker);
       gsap.ticker.remove(footerTicker);
