@@ -155,7 +155,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 }
 /* Extended services page: a normal scrolling page with the system cursor. */
 .svcp{min-height:100vh;background:#000;color:#fff;padding:4.4vh 5vw 10vh}
-.svcp,.svcp *{cursor:auto!important}.svcp a{cursor:pointer!important;color:inherit}
+.svcp a{color:inherit}
 .svcp header{display:block;width:max-content;margin:0 auto;text-align:center;text-decoration:none}
 .svcp .wordmark{display:block;font:800 max(4.2vw,30px)/1 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;white-space:nowrap;text-decoration:none}
 .svcp .tags{display:flex;justify-content:space-between;font:500 max(1.12vw,10px) var(--font-poppins),sans-serif;margin-top:.8vh}

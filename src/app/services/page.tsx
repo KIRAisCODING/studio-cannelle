@@ -1,6 +1,8 @@
+import { Navigation } from '../../components/Navigation';
 import { ServiceRowsActivator } from '../../components/ServiceRowsActivator';
 import { ServicesHeadline } from '../../components/ServicesHeadline';
 import { LegalLinks } from '../../components/site/LegalLinks';
+import { SiteCursor } from '../../components/site/SiteCursor';
 import { StickyCta } from '../../components/site/StickyCta';
 import { pageMetadata } from '../../lib/metadata';
 import { ASSETS, SERVICES, TAG_WORDS } from '../../data/content';
@@ -69,6 +71,8 @@ export default function ServicesPage() {
         <LegalLinks />
       </footer>
       <StickyCta />
+      <Navigation current="SERVICES" className="siteNav" />
+      <SiteCursor />
     </main>
   );
 }

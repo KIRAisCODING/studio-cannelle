@@ -740,9 +740,8 @@ export function useStudioExperience(
     const philTicker = () => {
       if (!tl) return;
       const t = (window.scrollY / scrollRoom()) * tl.duration();
-      /* Which call to action is up: the pair on the first screens, then the phone bar, and
-         neither over the enquiry form or the footer. */
-      const cta = t < 46 ? 'hero' : t < 248 ? 'bar' : 'none';
+      /* The phone bar stays off the first screens, the enquiry form and the footer. */
+      const cta = t >= 46 && t < 248 ? 'bar' : 'none';
       if (document.documentElement.dataset.cta !== cta) document.documentElement.dataset.cta = cta;
       /* A menu that has faded out must not still be clickable or tabbable. */
       const shown = +gsap.getProperty(nav, 'opacity') > 0.05 ? '' : 'hidden';
