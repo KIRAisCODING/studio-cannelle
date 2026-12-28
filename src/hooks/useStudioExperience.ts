@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { PROJECTS } from '../data/projects';
 import { SERVICES } from '../data/content';
 import { PHILOSOPHY_PROGRESS, PHILOSOPHY_SEEK } from '../components/philosophy/events';
+import { createFooterScene } from './footerScene';
 import { createGallopHorse } from './gallopHorse';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -62,7 +63,6 @@ export function useStudioExperience(
     const info = $('#info');
     const hit = $('.hit');
     const cur = $('#cur');
-    const dc = $<HTMLCanvasElement>('#dust');
     const starImg = $<HTMLImageElement>('#star img');
     const page = $('#page');
     const frame = $('#frame');
@@ -76,6 +76,9 @@ export function useStudioExperience(
     const reduce = reducedQuery.matches;
 
     const horse = createGallopHorse();
+    const footer = createFooterScene(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    /** How far the footer's red has come down, scrubbed by scroll. */
+    const scene = { r: 0 };
 
     /* WebGL Carousel */
     const cr = { v: 0 };
@@ -209,10 +212,18 @@ export function useStudioExperience(
       document.documentElement.style.setProperty('--hdr', tagTop + tag.offsetHeight + vh + 'px');
     }
 
-    /* The footer lockup: brand name to the right, nav to the top of the screen. */
+    /* The footer lockup: the whole brand comes to the middle of the screen at full size. */
+    const stacked = () => window.matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
     const footerBrand = {
-      x: () => window.innerWidth * 0.32,
-      y: () => window.innerHeight * 0.085,
+      /* Where the wordmark's middle settles, from the top of the screen. */
+      y: () => window.innerHeight * (stacked() ? 0.27 : 0.47) - home.y,
+      mottoSize: () => Math.max(11, window.innerWidth * 0.0112),
+      /* The motto above it, measured from where it sits in the header. */
+      motto: () => {
+        const middle = window.innerHeight * (stacked() ? 0.27 : 0.47);
+        const above = middle - fs * 0.37 - Math.max(window.innerHeight * 0.1, 30);
+        return above - tag.offsetTop - tag.offsetHeight / 2;
+      },
     };
     function footerNavY() {
       return -(window.innerHeight * 0.915 - nav.offsetHeight);
@@ -238,7 +249,8 @@ export function useStudioExperience(
         K3: { x: X * 0.2, y: Y * 0.56, w: X * 0.296 },
         K4: { x: X * 0.5, y: Y * 0.875, w: X * 0.073 },
         K5: G(HEADER_SCALE, 0, -0.036 * Y),
-        K6: G(HEADER_SCALE, 0.32 * X, 0.085 * Y),
+        /* The footer: the gap at full size, the star grown to match the artwork. */
+        K6: { ...G(1, 0, footerBrand.y()), w: 0.66 * fs * 2.1 },
         P: (k: { x: number; y: number; w: number }) => ({ x: k.x, y: k.y, scale: k.w / 100 }),
       };
     }
@@ -424,9 +436,7 @@ export function useStudioExperience(
         .to('#cur', { '--cc': WH, duration: 3 }, 192)
         .to('#brand,#tag', { color: '#fff', duration: 3 }, 192.2)
         .to('nav', { opacity: 0, duration: 2 }, 192.2)
-        /* Brand name and star leave together for the enquiry form. */
-        .to('#brand,#tag', { opacity: 0, duration: 2 }, 192.2)
-        .to(star, { opacity: 0, duration: 2 }, 192.2)
+        /* The brand lockup, star and motto stay up, in white, over the enquiry form. */
         .to(win, { s: 0.6, duration: 8, ease: 'power2.inOut' }, 192.2)
         .fromTo('.xmark', { opacity: 0, rotation: -45 }, { opacity: 1, rotation: 0, duration: 3 }, 194)
         .to('.xmark', { rotation: 180, duration: 9, ease: 'power1.inOut' }, 197)
@@ -447,21 +457,28 @@ export function useStudioExperience(
         { y: 0, opacity: 1, stagger: 0.4, duration: 3, ease: 'power3.out' },
         197.5
       );
-      /* 10 footer */
-      /* Moved while invisible, then faded back in as the footer lockup. */
-      timeline.set(brand, footerBrand, 199)
-        .set(star, { ...P(K6) }, 199)
-        .to('#brand,#tag', { color: '#050505', duration: 1.5 }, 218)
-        .to('#brand', { opacity: 1, duration: 3 }, 218)
-        .to(star, { opacity: 1, duration: 3 }, 218)
-        .fromTo('#foot', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 6, ease: 'power3.inOut' }, 214)
-        .fromTo('#foot .ph', { scale: 1.15, yPercent: 8 }, { scale: 1, yPercent: 0, duration: 10, ease: 'power2.out' }, 214)
-        .set('#foot', { pointerEvents: 'auto' }, 220)
+      /* 10 footer: the form leaves, the black holds, then red pours in as the brand travels down
+         to the middle and the rest of the scene gathers around it. */
+      const down = { duration: 11, ease: 'power2.inOut' };
+      timeline.set('#foot', { visibility: 'visible', opacity: 1 }, 216)
+        .to(scene, { r: 1, duration: 12, ease: 'none' }, 216)
+        .to(brand, { scale: 1, y: footerBrand.y, ...down }, 217)
+        .to(star, { ...P(K6), ...down }, 217)
+        .to(brand, { '--fade': 1, duration: 7 }, 221)
+        .to('#brand', { color: '#050505', duration: 3 }, 218)
+        .to('#tag', { opacity: 0, duration: 1.5 }, 216)
+        .set('#tag', { y: footerBrand.motto, color: '#050505', fontSize: footerBrand.mottoSize }, 217.6)
+        .set('#tag span', { opacity: 0, y: 14 }, 217.6)
+        .set('#tag', { opacity: 1 }, 217.7)
+        .to('#tag span', { opacity: 1, y: 0, stagger: 0.35, duration: 2.5, ease: 'power2.out' }, 224)
         .set(nav, { y: () => footerNavY() }, 217)
-        .to('nav', { opacity: 1, duration: 3 }, 218)
-        .to('#cta', { opacity: 1, duration: 3 }, 222)
-        .set('#cta', { pointerEvents: 'auto' }, 223)
-        .to({}, { duration: 4 }, 224);
+        .set('nav a', { color: '#050505' }, 217)
+        .to('nav', { opacity: 1, duration: 4 }, 222)
+        .fromTo('#footHorse', { opacity: 0, yPercent: 14 }, { opacity: 1, yPercent: 0, duration: 7, ease: 'power2.out' }, 223)
+        .fromTo('.footContact p', { opacity: 0, x: -34 }, { opacity: 1, x: 0, stagger: 0.7, duration: 4, ease: 'power2.out' }, 224)
+        .fromTo('.footSocial li', { opacity: 0, x: 34 }, { opacity: 1, x: 0, stagger: 0.55, duration: 4, ease: 'power2.out' }, 224)
+        .set('#foot', { pointerEvents: 'auto' }, 228)
+        .to({}, { duration: 4 }, 230);
 
       timeline.to('#lead .wd:not(.k) .ff', { color: '#000', stagger: 0.95, duration: 3, ease: 'none' }, 69);
       /* Everything after the philosophy section moves along to make room for it. */
@@ -488,6 +505,7 @@ export function useStudioExperience(
 
       gsap.set('#phil .h2,#proc .h2', { rotationX: 0 });
       const { K1, K2, K3, K4, K5, K6, P } = starPositions();
+      scene.r = 1;
       gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 1, ...P(K2) });
       /* No flights: the same star fades out in one place and in at the next. */
       const move = (k: typeof K1, t: number) =>
@@ -504,7 +522,7 @@ export function useStudioExperience(
       gsap.set('#tag', { opacity: 0 });
       gsap.set(frame, { opacity: 1, background: 'transparent', scale: 1, borderRadius: '0px' });
       gsap.set(enq, { opacity: 0 });
-      gsap.set('#foot', { clipPath: 'none', opacity: 0, visibility: 'visible' });
+      gsap.set('#foot', { opacity: 0 });
 
       const show = (s: string, a: number, b: number) => {
         timeline.set(s, { visibility: 'visible' }, a - 0.2)
@@ -588,20 +606,20 @@ export function useStudioExperience(
         .to('#enq', { opacity: 0, duration: 2 }, 213.5)
         .set('#enq', { visibility: 'hidden' }, 216);
 
-      timeline.to('#brand,#tag', { opacity: 0, duration: 2 }, 192.5)
-        .to(star, { opacity: 0, duration: 2 }, 192.5)
-        .set(brand, footerBrand, 199)
-        .set(star, { ...P(K6) }, 199)
-        .to('#brand', { opacity: 1, duration: 3 }, 218)
+      timeline.to('#brand,#tag', { opacity: 0, duration: 2 }, 213.5)
+        .to(star, { opacity: 0, duration: 2 }, 213.5)
+        .set(brand, { scale: 1, y: footerBrand.y, '--fade': 1, color: '#050505' }, 216)
+        .set('#tag', { y: footerBrand.motto, color: '#050505', fontSize: footerBrand.mottoSize }, 216)
+        .set(star, { ...P(K6) }, 216)
+        .to('#brand,#tag', { opacity: 1, duration: 3 }, 218)
         .to(star, { opacity: 1, duration: 3 }, 218);
       timeline.to('nav', { opacity: 0, duration: 2 }, 192.5)
-        .to('#foot', { opacity: 1, duration: 4 }, 214)
-        .set('#foot', { pointerEvents: 'auto' }, 220)
+        .set('#foot', { visibility: 'visible' }, 215.8)
+        .to('#foot', { opacity: 1, duration: 4 }, 216)
+        .set('#foot', { pointerEvents: 'auto' }, 222)
         .set(nav, { y: () => footerNavY() }, 217)
         .to('nav', { opacity: 1, duration: 3 }, 218)
-        .to('#cta', { opacity: 1, duration: 3 }, 222)
-        .set('#cta', { pointerEvents: 'auto' }, 223)
-        .to({}, { duration: 4 }, 224);
+        .to({}, { duration: 4 }, 230);
       timeline.shiftChildren(EXTRA, true, 176);
       timeline.shiftChildren(SHIFT, true, 77);
       tl = timeline;
@@ -724,50 +742,13 @@ export function useStudioExperience(
       cur.style.display = 'none';
     }
 
-    /* Footer drift & dust particles (decorative motion, skipped when motion is reduced) */
-    let footTween: gsap.core.Tween | null = null;
-    if (!reduce) {
-      footTween = gsap.to('#foot .ph', {
-        backgroundPositionX: '58%',
-        duration: 9,
-        yoyo: true,
-        repeat: -1,
-        ease: 'sine.inOut',
-      });
-    }
-
-    const dx = dc.getContext('2d')!;
-    let PT: { x: number; y: number; r: number; v: number }[] = [];
-    const rs = () => {
-      dc.width = window.innerWidth;
-      dc.height = window.innerHeight;
-      PT = Array.from({ length: 70 }, () => ({
-        x: Math.random() * dc.width,
-        y: dc.height * (0.5 + Math.random() * 0.5),
-        r: Math.random() * 2 + 0.4,
-        v: Math.random() * 0.6 + 0.2,
-      }));
+    const footerTicker = (_: number, delta: number) => {
+      if (!tl) return;
+      /* Fetch the horse while the visitor is still on the form. */
+      if (tl.time() > 196) footer.preload();
+      footer.update(scene.r, delta);
     };
-    rs();
-
-    const dustTicker = () => {
-      if (reduce || !tl || tl.time() < 228) return;
-      dx.clearRect(0, 0, dc.width, dc.height);
-      dx.fillStyle = '#ff9a4a';
-      dx.globalAlpha = 0.5;
-      PT.forEach((p) => {
-        p.x -= p.v * 2;
-        p.y -= p.v * 0.3;
-        if (p.x < 0) {
-          p.x = dc.width;
-          p.y = dc.height * (0.5 + Math.random() * 0.5);
-        }
-        dx.beginPath();
-        dx.arc(p.x, p.y, p.r, 0, 7);
-        dx.fill();
-      });
-    };
-    gsap.ticker.add(dustTicker);
+    gsap.ticker.add(footerTicker);
 
     return () => {
       disposed = true;
@@ -781,8 +762,8 @@ export function useStudioExperience(
       gsap.ticker.remove(philTicker);
       window.removeEventListener(PHILOSOPHY_SEEK, onPhilSeek);
       gsap.ticker.remove(flipTicker);
-      gsap.ticker.remove(dustTicker);
-      if (footTween) footTween.kill();
+      gsap.ticker.remove(footerTicker);
+      footer.destroy();
       ctx.revert();
       if (tl) {
         if (tl.scrollTrigger) tl.scrollTrigger.kill();

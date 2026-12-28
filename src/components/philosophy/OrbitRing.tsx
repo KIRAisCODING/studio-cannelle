@@ -33,7 +33,7 @@ export const OrbitRing = forwardRef<OrbitHandle>(function OrbitRing(_, ref) {
     const W = el.clientWidth;
     const H = el.clientHeight;
     const narrow = window.matchMedia(STACKED).matches;
-    const radius = W * (narrow ? 0.34 : 0.24);
+    const radius = W * (narrow ? 0.34 : 0.27);
     const depthY = H * (narrow ? 0.04 : 0.11);
     const lower = Math.floor(Math.max(0, Math.min(PHILOSOPHY_STOPS.length - 2, at)));
     const t = at - lower;
@@ -46,12 +46,19 @@ export const OrbitRing = forwardRef<OrbitHandle>(function OrbitRing(_, ref) {
       /* Each title travels the ring as one label, so it stays readable at the sides. */
       const angle = (i - at) * QUARTER + spin;
       const facing = Math.cos(angle);
-      const scale = (LENS - 1) / (LENS - facing);
+      /* Far titles shrink with depth, but never below a readable size. */
+      const scale = Math.max(0.68, (LENS - 1) / (LENS - facing));
+      /* Decided per title, so a word is never left half showing beside the text. */
+      const half = (word.reduce((sum, l) => sum + (l?.offsetWidth ?? 0), 0) / 2) * scale;
+      const midX = W / 2 + Math.sin(angle) * radius * scale * cos - facing * depthY * sin + centre;
+      const midY = (word[0]?.offsetTop ?? 0) + Math.sin(angle) * radius * scale * sin + facing * depthY * cos;
+      const onText =
+        !!clear && midX + half > clear.left - 24 && midX - half < clear.right + 24 && midY > clear.top - 40 && midY < clear.bottom + 40;
       word.forEach((letter, j) => {
         if (!letter) return;
         const offset = offsets.current[i][j];
         /* The letters follow the ring's curve, turning away toward the ends of the word. */
-        const turn = Math.max(0.72, Math.cos(offset / radius));
+        const turn = Math.max(0.92, Math.cos(offset / radius));
         const x = Math.sin(angle) * radius * scale + offset * scale;
         const y = facing * depthY + (facing * offset * offset) / (-6 * radius);
         const px = x * cos - y * sin + centre;
@@ -60,14 +67,8 @@ export const OrbitRing = forwardRef<OrbitHandle>(function OrbitRing(_, ref) {
         /* Near titles pass in front of the horse, far ones behind it. */
         letter.style.zIndex = facing > 0.25 ? '3' : '1';
 
-        const homeX = W / 2 + px;
-        const homeY = letter.offsetTop + py;
-        const onText =
-          clear && homeX > clear.left - 24 && homeX < clear.right + 24 && homeY > clear.top - 24 && homeY < clear.bottom + 24;
         /* Phones have room for the near title only. */
-        letter.style.opacity = String(onText || (narrow && facing < 0.6) ? 0 : 0.45 + 0.55 * Math.max(0, facing));
-        /* Depth of field: what is farther from the camera is softer. */
-        letter.style.filter = facing < 0.5 ? `blur(${((0.5 - facing) * 1.2).toFixed(1)}px)` : 'none';
+        letter.style.opacity = String(onText || (narrow && facing < 0.6) ? 0 : 0.88 + 0.12 * Math.max(0, facing));
       });
     });
   };

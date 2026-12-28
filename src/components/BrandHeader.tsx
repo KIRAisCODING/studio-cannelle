@@ -47,12 +47,24 @@ export function BrandHeader() {
           <span className="gap" />
           <SplitWord text="CANNELLE" />
         </h1>
+        {/* The same name in white, shown in the footer only where black lies behind it. */}
+        <div className="nm nmWhite" aria-hidden="true">
+          <SplitWord text="STUDIO" />
+          <span className="gap" />
+          <SplitWord text="CANNELLE" />
+        </div>
         <div id="meta">
           <span id="clk">{clock}</span>
           <span>MUMBAI</span>
         </div>
       </div>
       <div id="tag" className="mono">
+        {TAG_WORDS.map((word) => (
+          <span key={word}>{word}</span>
+        ))}
+      </div>
+      {/* White twin of the motto, for where the footer's black lies behind it. */}
+      <div id="tagWhite" className="mono" aria-hidden="true">
         {TAG_WORDS.map((word) => (
           <span key={word}>{word}</span>
         ))}

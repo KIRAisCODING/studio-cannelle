@@ -43,8 +43,6 @@ export function HorsePhilosophy() {
     const stacked = window.matchMedia(STACKED).matches;
     const { time, lean } = idle.current;
 
-    film.current!.show(still ? frameAt(PHILOSOPHY_STOPS[stop].at) : frameAt(p));
-
     /* Frame the clip so the horse stays clear of the text: a slow pan as it turns. */
     const header = parseFloat(document.documentElement.style.getPropertyValue('--hdr')) || H * 0.15;
     const height = stacked ? Math.min(H * 0.45, W * 0.76) : H - header * 0.8;
@@ -64,10 +62,13 @@ export function HorsePhilosophy() {
     const t = clamp(at - lower);
     const a = placeFor(lower);
     const b = placeFor(lower + 1);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    canvas.style.top = `${stacked ? header + H * 0.45 - height : H - height}px`;
-    canvas.style.transform = `translate3d(${a.left + (b.left - a.left) * t}px, 0, 0)`;
+    /* Whole device pixels only: a half-pixel offset softens the entire picture. */
+    const snap = (v: number) => Math.round(v * window.devicePixelRatio) / window.devicePixelRatio;
+    canvas.style.width = `${snap(width)}px`;
+    canvas.style.height = `${snap(height)}px`;
+    canvas.style.top = `${snap(stacked ? header + H * 0.45 - height : H - height)}px`;
+    canvas.style.transform = `translate(${snap(a.left + (b.left - a.left) * t)}px, 0)`;
+    film.current!.show(still ? frameAt(PHILOSOPHY_STOPS[stop].at) : frameAt(p));
 
     const [from, to] = PHILOSOPHY_STOPS[stop].shown;
     const shown = p >= from && p <= to;

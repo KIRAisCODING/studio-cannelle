@@ -13,7 +13,7 @@ body{background:var(--red);color:var(--ink);font-family:var(--font-poppins),Helv
 #star{position:absolute;left:50%;top:50%;width:.66em;z-index:5;pointer-events:none;filter:drop-shadow(0 .03em .05em rgba(0,0,0,.35))}
 #star img{width:100%;display:block}
 #meta{display:flex;justify-content:flex-end;gap:12vw;font:400 1.15vw var(--font-dm-mono),monospace;margin-top:.5vw;opacity:0;white-space:nowrap}
-#tag{left:33.6vw;width:32.8vw;top:11.6vh;display:flex;justify-content:space-between;font:500 1.12vw var(--font-poppins);opacity:0;z-index:40}
+#tag,#tagWhite{left:33.6vw;width:32.8vw;top:11.6vh;display:flex;justify-content:space-between;font:500 1.12vw var(--font-poppins);opacity:0;z-index:40}
 #hero{left:0;top:0;width:100%;height:100%;pointer-events:none;color:#fff;z-index:20}
 #hero .l1,#hero .l2{position:absolute;font:700 3.65vw/1 var(--font-inter-tight),sans-serif;white-space:nowrap}
 #hero .l1{left:27.5vw;top:47vh}#hero .l2{left:48.7vw;top:55.5vh}
@@ -51,19 +51,13 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .cp:hover .a{transform:translate(-1.6vw,1.2vw) rotate(-5deg)}.cp.torn .a{transform:translate(-14vw,30vh) rotate(-35deg);opacity:0;transition:transform 1.2s,opacity 1.2s .2s}
 .rt{position:absolute;left:62vw;top:24vh;width:32vw;text-align:center}.rt h3{font:400 2.4vw var(--font-inter-tight);letter-spacing:-.03em;margin-bottom:6vh}.rt p{font:400 2.2vw/1.12 var(--font-inter-tight);letter-spacing:-.025em}
 .btn{position:absolute;left:62vw;width:32vw;top:62vh;display:flex;justify-content:center}.btn a{background:#111;color:#fff;font:400 1.25vw var(--font-inter-tight);padding:1.1vw 1.8vw;border-radius:5px;text-decoration:none;cursor:none;transition:background .3s,color .3s}.btn a:hover{background:var(--red)}
-#foot{inset:0;z-index:35;clip-path:inset(100% 0 0 0);opacity:1;visibility:visible;background:var(--red)}
-#foot .ph{position:absolute;left:-3%;right:-3%;bottom:0;height:72%;background-size:cover;background-position:50% 100%;-webkit-mask-image:linear-gradient(#0000,#000 38%);mask-image:linear-gradient(#0000,#000 38%)}
-#foot canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.8}
-#foot:before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(var(--red) 8%,#d82113cc 24%,#e8481800 56%);pointer-events:none}
-#cta{pointer-events:none;left:65.8vw;top:30.5vh;font:700 2.05vw var(--font-poppins);z-index:70;opacity:0;height:1.4em;overflow:hidden;line-height:1.4;cursor:none;text-decoration:none;color:var(--ink)}
-#cta span{display:block;transition:transform .55s cubic-bezier(.7,0,.2,1)}#cta:hover span{transform:translateY(-100%)}
 #cur{left:0;top:0;z-index:99;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;font:600 12px var(--font-poppins);color:var(--red);white-space:nowrap;overflow:hidden;transition:width .35s,height .35s,border-radius .35s,margin .35s,background .3s;mix-blend-mode:normal}
 #cur.t{background:#000;border-radius:3px;padding:0 14px;width:auto;height:34px;margin:-17px 0 0 -40px;color:var(--red)}
 #hint{left:50%;bottom:6vh;transform:translateX(-50%);font:400 12px var(--font-dm-mono);letter-spacing:.2em;color:#fff;z-index:30}
-@media (max-width:760px){.tile{width:150px;height:200px;left:-75px;top:-100px}.tile b{font-size:36px}#cta{font-size:5vw}.lab{font-size:2.4vw}nav{font-size:3.2vw}}
+@media (max-width:760px){.tile{width:150px;height:200px;left:-75px;top:-100px}.tile b{font-size:36px}.lab{font-size:2.4vw}nav{font-size:3.2vw}}
 @media (pointer:fine){*{cursor:none!important}}
-#scroller{height:2333vh}
-#brand,#tag{color:#050505}.gap{width:.26em}
+#scroller{height:2381vh}
+#brand,#tag,#tagWhite{color:#050505}.gap{width:.26em}
 #hero .l1,#hero .l2{font-size:4.7vw}#hero .l1{left:24vw;top:43vh}#hero .l2{left:45vw;top:54vh}
 #star{opacity:0;left:0;top:0;width:100px;z-index:42;filter:none;pointer-events:none}
 #star img{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:filter .5s}
@@ -109,7 +103,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .ddo b{font:400 .85vw var(--font-dm-mono)}.ddo span{font:700 1.65vw var(--font-inter-tight);text-transform:uppercase;letter-spacing:-.01em}.ddo em{font:400 .8vw var(--font-dm-mono);font-style:normal;color:#888;letter-spacing:.06em;transition:opacity .3s}
 .ddo:after{content:'';position:absolute;right:1.2vw;top:50%;width:2vw;height:2vw;margin-top:-1vw;background:var(--st) center/contain no-repeat;opacity:0;transform:scale(.3);transition:opacity .35s,transform .5s cubic-bezier(.2,.9,.2,1)}
 .ddo:hover{background:var(--red);color:#000;padding-left:2.2vw}.ddo:hover em{opacity:0}.ddo:hover:after{opacity:1;transform:scale(1)}
-#svc h2{font-size:min(3.6vw,6.2vh);top:4vh}
+#svc h2{font-size:min(3.05vw,5.3vh);top:4vh}
 .ddo{height:4.1vh}.ddo span{font-size:min(1.4vw,2.4vh)}.ddo b,.ddo em{font-size:min(.8vw,1.4vh)}.ddh{font-size:min(.75vw,1.3vh);padding:.8vh 1.2vw}
 .tile{width:440px;height:250px;left:-220px;top:-125px;padding:0;background:#000;border:1px solid #2a2a2a;border-radius:6px}.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vc{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(#0000,#000c);display:flex;flex-direction:column;gap:2px;color:#fff}.vc small{font:400 11px var(--font-dm-mono);letter-spacing:.14em;opacity:.8}.vc b{font:700 26px/1.05 var(--font-inter-tight);letter-spacing:-.03em}
@@ -141,7 +135,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .svc-media{position:relative;left:auto;top:auto;transform:none;width:82vw;height:24vh;margin:0 auto;flex:none}
 .svc-name{font-size:clamp(20px,7vw,44px)}
 .svc-view{right:3vw;font-size:2.7vw;letter-spacing:.06em}
-#svc h2{font-size:5.8vw;top:3vh}
+#svc h2{font-size:5.1vw;top:3vh}
 .ddo{height:5.6vh}.ddo span{font-size:4vw}.ddo b,.ddo em{font-size:2.6vw}
 }
 @media (prefers-reduced-motion: reduce){
@@ -165,7 +159,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .svcp header{display:block;width:max-content;margin:0 auto;text-align:center;text-decoration:none}
 .svcp .wordmark{display:block;font:800 max(4.2vw,30px)/1 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;white-space:nowrap;text-decoration:none}
 .svcp .tags{display:flex;justify-content:space-between;font:500 max(1.12vw,10px) var(--font-poppins),sans-serif;margin-top:.8vh}
-.svcp h1{font:500 clamp(1.75rem,3.6vw,3.4rem)/1.1 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;text-align:center;margin:9vh 0 7vh}
+.svcp h1{font:500 clamp(1.5rem,3vw,2.8rem)/1.15 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;text-align:center;margin:9vh 0 7vh}
 .svcp ol{list-style:none}
 .svcp li{display:grid;grid-template-columns:1.4fr 1fr;gap:4vw;padding:5vh 0;border-top:1px solid #333}
 .svcp h2{font:800 clamp(1.8rem,4.6vw,5rem)/1 var(--font-inter-tight),sans-serif;letter-spacing:-.045em;text-transform:uppercase}
@@ -173,7 +167,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .svcp .actions{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;border-top:1px solid #333;padding-top:5vh;font:400 14px var(--font-dm-mono),monospace;letter-spacing:.12em;text-transform:uppercase}
 @media (max-width:760px){.svcp li{grid-template-columns:1fr;gap:2vh}}
 /* Phones: the vw-sized tagline is unreadable. */
-@media (max-width:760px){#tag{left:18vw;width:64vw;font-size:9px}}
+@media (max-width:760px){#tag,#tagWhite{left:18vw;width:64vw;font-size:9px}}
 /* Process → Enquiry window dressing. */
 #enqWipe{position:absolute;left:0;top:0;width:100%;height:200%;visibility:hidden;background:#141414;z-index:1}
 .xmark{top:50%;width:22px;height:22px;margin-top:-11px;left:9vw;z-index:29;opacity:0;pointer-events:none}
@@ -233,10 +227,10 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .svcp .shot{position:absolute;grid-column:2;grid-row:1;top:-6vh;bottom:-6vh;left:13em;right:0;margin:0;z-index:2;pointer-events:none;opacity:0;clip-path:inset(100% 0 0 0);transform:translateY(28px);transition:opacity .45s ease,clip-path .8s cubic-bezier(.7,0,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
 .svcp .shot img{width:100%;height:100%;max-height:none;object-fit:contain;object-position:right center;transform:scale(1.14);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .svcp li h2,.svcp li .items{transition:transform .7s cubic-bezier(.2,.8,.2,1),color .4s ease}
-.svcp li:is(:hover,:focus-within) .shot{opacity:1;clip-path:inset(0 0 0 0);transform:none}
-.svcp li:is(:hover,:focus-within) .shot img{transform:none}
-.svcp li:is(:hover,:focus-within) h2{transform:translateX(.8vw)}
-.svcp li:is(:hover,:focus-within) .items{color:#fff}
+.svcp li:is(.on,:focus-visible) .shot{opacity:1;clip-path:inset(0 0 0 0);transform:none}
+.svcp li:is(.on,:focus-visible) .shot img{transform:none}
+.svcp li:is(.on,:focus-visible) h2{transform:translateX(.8vw)}
+.svcp li:is(.on,:focus-visible) .items{color:#fff}
 }
 @media (prefers-reduced-motion:reduce){.svcp .shot,.svcp .shot img,.svcp li h2,.svcp li .items{transition:none!important;transform:none!important}}
 /* Without motion the large wordmark is still up while the horse shows, so it sits lower. */
@@ -252,3 +246,51 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 @media (prefers-reduced-motion:reduce){.svcp .hw>span{animation:none}}
 /* The Philosophy label: set exactly as Process, above the horse, readable on phones. */
 #phil .h2{z-index:5;color:var(--ink);pointer-events:none;font-size:max(11px,1.65vw)}
+/* Touch and narrow screens: the same response to scrolling, with the pictures always there
+   and the current one at full strength. */
+@media (hover:none),(max-width:1023px){
+.svcp li h2,.svcp li .items,.svcp .shot{transition:transform .7s cubic-bezier(.2,.8,.2,1),color .4s ease,opacity .5s ease}
+.svcp .shot{opacity:.4;transform:scale(.97)}
+.svcp li.on .shot{opacity:1;transform:none}
+.svcp li.on h2{transform:translateX(1.6vw)}
+.svcp li.on .items{color:#fff}
+}
+@media (prefers-reduced-motion:reduce){.svcp .shot,.svcp li h2{transition:none!important;transform:none!important}}
+/* Footer scene. The gradient behind the shader is what shows where WebGL is unavailable. */
+#foot{inset:0;z-index:35;visibility:hidden;opacity:0;overflow:hidden;background:linear-gradient(#d82113,#000 82%)}
+#footGl{position:absolute;inset:0;width:100%;height:100%}
+#footHorse{position:absolute;left:50%;bottom:0;width:min(37vw,66vh);aspect-ratio:624/420;translate:-50% 0;pointer-events:none}
+.footContact,.footSocial{position:absolute;bottom:6vh;color:#fff;font-family:var(--font-poppins),sans-serif;font-style:normal;list-style:none;margin:0;padding:0}
+.footContact{left:2.5vw}
+.footContact p{margin-top:2.6vh}
+.footContact span{display:block;font-weight:600;font-size:clamp(10px,.95vw,15px);text-transform:uppercase}
+.footContact a{display:inline-block;margin-top:.3vh;font-weight:400;font-size:clamp(14px,1.5vw,26px);text-transform:uppercase;color:inherit;text-decoration:none}
+.footSocial{right:2.3vw;text-align:right}
+.footSocial li+li{margin-top:1.4vh}
+.footSocial a{display:inline-block;font-weight:400;font-size:clamp(16px,1.65vw,30px);text-transform:uppercase;color:inherit;text-decoration:none}
+.footContact a,.footSocial a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .45s cubic-bezier(.7,0,.2,1),transform .45s cubic-bezier(.2,.8,.2,1)}
+.footContact a:hover,.footSocial a[href]:hover,.footSocial a:hover{background-size:100% 1.5px}
+.footSocial a:hover{transform:translateX(-6px)}
+/* In the footer the lower half of the name sinks into the gradient, as in the artwork. */
+#brand{--fade:0}
+#brand .nm{-webkit-mask-image:linear-gradient(#000 42%,rgba(0,0,0,calc(1 - var(--fade))) 100%);mask-image:linear-gradient(#000 42%,rgba(0,0,0,calc(1 - var(--fade))) 100%)}
+@media (max-width:760px) and (orientation:portrait){
+#footHorse{width:100vw;bottom:auto;top:35vh;top:35svh}
+.footContact{left:6vw;bottom:3vh}
+.footContact p{margin-top:1.4vh}
+.footSocial{right:6vw;bottom:3vh}
+.footSocial li+li{margin-top:.8vh}
+.footContact a{font-size:14px}
+.footSocial a{font-size:14px}
+}
+@media (max-height:540px) and (orientation:landscape){
+#footHorse{width:52vh}
+.footContact{bottom:3vh}.footContact p{margin-top:1vh}
+.footSocial{bottom:3vh}
+}
+@media (min-width:761px) and (orientation:portrait){
+#footHorse{width:60vw;bottom:16vh}
+}
+/* The white twin of the wordmark. The footer scene masks it to the black of the gradient. */
+#brand .nm.nmWhite{position:absolute;display:none;margin:0;color:#fff;pointer-events:none;-webkit-mask-image:none;mask-image:none}
+#tagWhite{display:none;color:#fff;pointer-events:none}

@@ -22,7 +22,7 @@ const dmMono = DM_Mono({
 export const metadata: Metadata = {
   title: 'Studio Cannelle — We add spice to your brand',
   description:
-    'Studio Cannelle, a Mumbai creative design studio website. Scroll-driven experience with a galloping black horse on red, a chrome star logo that travels between sections, blur transitions between red, white and black pages, a 3D carousel, services, a referral coupon, philosophy, process, an enquiry form and a sunset footer.',
+    'Studio Cannelle, a Mumbai creative design studio website. Scroll-driven experience with a galloping black horse on red, a chrome star logo that travels between sections, blur transitions between red, white and black pages, a 3D carousel, services, a referral coupon, philosophy, process, an enquiry form and a red-to-black footer with a galloping red horse.',
 };
 
 export const viewport: Viewport = {

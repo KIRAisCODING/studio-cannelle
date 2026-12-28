@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SERVICES } from '../data/content';
 import { ServicesHeadline } from './ServicesHeadline';
 
@@ -12,6 +12,8 @@ interface ServicesProps {
 export function ServicesSection({ activeIndex = 0 }: ServicesProps) {
   const [hovered, setHovered] = useState<number | null>(null);
   const active = hovered ?? activeIndex;
+
+  useEffect(() => setHovered(null), [activeIndex]);
 
   const goToEnquiry = () => {
     window.dispatchEvent(new CustomEvent('studio:enquiry'));
