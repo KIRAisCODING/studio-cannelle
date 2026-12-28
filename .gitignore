@@ -21,3 +21,7 @@ Thumbs.db
 
 # Original standalone HTML export
 Studio Cannelle (3).html
+
+# Local configuration and keys
+.env*
+!.env.example

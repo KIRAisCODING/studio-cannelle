@@ -15,6 +15,8 @@ export function ProcessSection() {
             key={step.num}
             className={`row${activeIdx === i ? ' on' : ''}`}
             onMouseEnter={() => setActiveIdx(i)}
+            onFocus={() => setActiveIdx(i)}
+            tabIndex={0}
           >
             <div className="hd">
               <span className="v">{step.verb}</span>

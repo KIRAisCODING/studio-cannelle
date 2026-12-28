@@ -1,7 +1,6 @@
-export const EMAIL = 'hello@studiocannelle.com';
+import { SITE } from '../config/site';
 
 /* The footer's details, as supplied in the footer design. */
-export const FOOTER_EMAIL = 'studio@cannelle.xyz';
 export const FOOTER_CONTACTS = [
   { name: 'Harsheel Chawda', phone: '+91 81693 31676' },
   { name: 'Meet Pardeshi', phone: '+91 93243 40861' },
@@ -29,6 +28,9 @@ export const TAG_WORDS = ['WE', 'ADD', 'SPICE', 'TO', 'YOUR', 'BRAND'];
 
 export const NAV_ITEMS = ['HOME', 'WORK', 'SERVICES', 'STUDIO', 'CONTACT'];
 
+const NAV_HREFS: Record<string, string> = { HOME: '/', WORK: '/work', SERVICES: '/services', STUDIO: '/studio', CONTACT: '/contact' };
+export const navHref = (item: string) => NAV_HREFS[item] ?? '/';
+
 export const INTRO_TEXT =
   'Studio Cannelle is a Creative Agency of bold {1} creators that make you stand out and increase online presence globally with {2} cutting edge technology.';
 
@@ -38,7 +40,7 @@ export interface Service {
   blurb: string;
   items: string[];
   /** Hover visual and its pixel size. Automation has none until there is real work to show. */
-  image?: { src: string; width: number; height: number };
+  image?: { src: string; width: number; height: number; alt: string };
 }
 
 export interface ProcessStep {
@@ -60,7 +62,7 @@ export interface ServiceOption {
 export const SERVICES: Service[] = [
   {
     title: 'Creative Direction',
-    image: { src: '/assets/services/creative-direction-poster.webp', width: 928, height: 1313 },
+    image: { src: '/assets/services/creative-direction-poster.webp', width: 928, height: 1313, alt: 'Red poster with a black rear view of a Porsche 911, Japanese lettering and the line Crafted by legacy' },
     blurb: 'Ideas, art direction and campaigns that give a brand its point of view.',
     items: [
       'Art Direction',
@@ -73,7 +75,7 @@ export const SERVICES: Service[] = [
   },
   {
     title: 'Branding',
-    image: { src: '/assets/services/branding-biour-pack.webp', width: 1400, height: 1240 },
+    image: { src: '/assets/services/branding-biour-pack.webp', width: 1400, height: 1240, alt: 'Biour Pack identity across paper bags, cups, sleeves and printed stationery in green, cream and maroon' },
     blurb: 'Identities built to be recognised, from the first logo to the last guideline.',
     items: [
       'Logo Design',
@@ -86,7 +88,7 @@ export const SERVICES: Service[] = [
   },
   {
     title: 'UI/UX Design',
-    image: { src: '/assets/services/ui-ux-website.webp', width: 1280, height: 704 },
+    image: { src: '/assets/services/ui-ux-website.webp', width: 1280, height: 704, alt: 'Shortlist pricing page with Free and Pro plans, shown in a browser over a colourful gradient' },
     blurb: 'Websites and digital experiences that look sharp and feel easy to use.',
     items: [
       'Website Design',
@@ -99,7 +101,7 @@ export const SERVICES: Service[] = [
   },
   {
     title: 'Content',
-    image: { src: '/assets/services/content-campaign-grid.webp', width: 933, height: 1400 },
+    image: { src: '/assets/services/content-campaign-grid.webp', width: 933, height: 1400, alt: 'Grid of nine orange and cream social posts for Biour Pack’s paper packaging' },
     blurb: 'Words, pictures and campaigns that keep a brand worth following.',
     items: [
       'Content Strategy',
@@ -112,7 +114,7 @@ export const SERVICES: Service[] = [
   },
   {
     title: 'Packaging Design',
-    image: { src: '/assets/services/packaging-cups.webp', width: 383, height: 512 },
+    image: { src: '/assets/services/packaging-cups.webp', width: 383, height: 512, alt: 'Three stacked black-and-white printed food tubs on a dark background' },
     blurb: 'Packaging that earns its place on the shelf and in the hand.',
     items: [
       'Packaging Concepts',
@@ -199,7 +201,7 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
 export const openMailto = (subject: string, body?: string) => {
   window.location.href =
     'mailto:' +
-    EMAIL +
+    SITE.email +
     '?subject=' +
     encodeURIComponent(subject) +
     (body ? '&body=' + encodeURIComponent(body) : '');

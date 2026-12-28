@@ -96,7 +96,7 @@ export function useStudioExperience(
     let pv = 0;
     let vel = 0;
     const videos: HTMLVideoElement[] = [];
-    const textures: THREE.VideoTexture[] = [];
+    const textures: THREE.Texture[] = [];
 
     function initGL() {
       const canvas = $<HTMLCanvasElement>('#cg');
@@ -109,14 +109,15 @@ export function useStudioExperience(
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setClearColor(0, 0);
 
-      const tx = PROJECTS.map((project) => {
+      const tx = PROJECTS.map((project, i) => {
         const v = document.createElement('video');
-        v.src = project.video;
+        /* The poster stands in until the video has been fetched and is playing. */
+        const still = new THREE.TextureLoader().load(project.poster);
+        textures.push(still);
         v.muted = true;
         v.loop = true;
         v.playsInline = true;
-        v.preload = 'auto';
-        v.play().catch(() => {});
+        v.preload = 'none';
         videos.push(v);
 
         const t = new THREE.VideoTexture(v);
@@ -125,7 +126,14 @@ export function useStudioExperience(
         t.generateMipmaps = true;
         t.anisotropy = 8;
         textures.push(t);
-        return t;
+        v.addEventListener(
+          'playing',
+          () => {
+            if (cgl) (cgl.u as unknown as Record<string, THREE.IUniform>)[`t${i}`].value = t;
+          },
+          { once: true }
+        );
+        return still;
       });
 
       const uniforms = {
@@ -162,6 +170,17 @@ export function useStudioExperience(
       onProjectChange(0);
     }
 
+    /* The four videos are fetched as the visitor moves towards them, not on arrival. */
+    let fetching = false;
+    function fetchVideos() {
+      if (fetching) return;
+      fetching = true;
+      videos.forEach((v, i) => {
+        v.src = PROJECTS[i].video;
+        v.play().catch(() => {});
+      });
+    }
+
     function drawGL() {
       if (!cgl) initGL();
       if (!cgl) return;
@@ -187,6 +206,7 @@ export function useStudioExperience(
     initGL();
 
     const glTicker = () => {
+      if (tl && tl.time() > 40) fetchVideos();
       const o = +gsap.getProperty(car, 'opacity');
       hit.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
       if (o > 0.01) drawGL();
@@ -394,7 +414,8 @@ export function useStudioExperience(
       /* 6 services: centred list, scroll highlights one */
       sec('#svc', 107, 131, 0);
       /* Out of the way of the list's See all link, then back. */
-      S(105, 4, K1);
+      /* On a phone, lifted clear of the Start a project bar. */
+      S(105, 4, window.innerWidth <= 760 ? { ...K1, y: Math.min(K1.y, Y - 88) } : K1);
       S(131, 4, K4);
       /* The statement rises word by word as the section arrives. */
       timeline.fromTo(
@@ -719,6 +740,13 @@ export function useStudioExperience(
     const philTicker = () => {
       if (!tl) return;
       const t = (window.scrollY / scrollRoom()) * tl.duration();
+      /* Which call to action is up: the pair on the first screens, then the phone bar, and
+         neither over the enquiry form or the footer. */
+      const cta = t < 46 ? 'hero' : t < 248 ? 'bar' : 'none';
+      if (document.documentElement.dataset.cta !== cta) document.documentElement.dataset.cta = cta;
+      /* A menu that has faded out must not still be clickable or tabbable. */
+      const shown = +gsap.getProperty(nav, 'opacity') > 0.05 ? '' : 'hidden';
+      if (nav.style.visibility !== shown) nav.style.visibility = shown;
       const at = Math.max(0, Math.min(1, (t - PHIL_FROM) / (PHIL_TO - PHIL_FROM)));
       if (at === philAt) return;
       philAt = at;
@@ -800,6 +828,7 @@ export function useStudioExperience(
       gsap.ticker.remove(horseTicker);
       gsap.ticker.remove(philTicker);
       gsap.ticker.remove(revealTicker);
+      delete document.documentElement.dataset.cta;
       window.removeEventListener(PHILOSOPHY_SEEK, onPhilSeek);
       gsap.ticker.remove(flipTicker);
       gsap.ticker.remove(footerTicker);

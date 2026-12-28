@@ -1,13 +1,20 @@
-import type { Metadata } from 'next';
 import { ServiceRowsActivator } from '../../components/ServiceRowsActivator';
 import { ServicesHeadline } from '../../components/ServicesHeadline';
+import { LegalLinks } from '../../components/site/LegalLinks';
+import { StickyCta } from '../../components/site/StickyCta';
+import { pageMetadata } from '../../lib/metadata';
 import { ASSETS, SERVICES, TAG_WORDS } from '../../data/content';
 
-export const metadata: Metadata = { title: 'Services — Studio Cannelle' };
+export const metadata = pageMetadata({
+  title: 'Branding & Digital Experiences — StudioCannelle',
+  description:
+    'Creative direction, branding, UI/UX and website design, content, packaging design and automation. See what StudioCannelle can make for your brand.',
+  path: '/services',
+});
 
 export default function ServicesPage() {
   return (
-    <main className="svcp">
+    <main className="svcp hasSticky">
       <ServiceRowsActivator />
       <header>
         <a className="wordmark" href="/">
@@ -45,7 +52,7 @@ export default function ServicesPage() {
                   src={service.image.src}
                   width={service.image.width}
                   height={service.image.height}
-                  alt={`${service.title} work sample`}
+                  alt={service.image.alt}
                   loading="lazy"
                   decoding="async"
                 />
@@ -56,8 +63,12 @@ export default function ServicesPage() {
       </ol>
       <div className="actions">
         <a href="/#services">← Back</a>
-        <a href="/#enquiry">Start a project →</a>
+        <a href="/contact" data-cta="services-discuss-your-project">Discuss your project →</a>
       </div>
+      <footer className="pageFoot">
+        <LegalLinks />
+      </footer>
+      <StickyCta />
     </main>
   );
 }
