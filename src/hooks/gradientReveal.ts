@@ -1,6 +1,6 @@
 /*
- * The white Referral page turning into the red Philosophy page: a soft mass of Cannelle red that
- * rises from the bottom, its middle leading and the top corners filling last.
+ * The site's section transition: a soft mass of the incoming page's colour that rises from the
+ * bottom of the outgoing one, its middle leading and the top corners filling last.
  *
  * The shape depends only on the scroll progress r (0 → 1), so scrolling back undoes it exactly.
  * It is painted small and stretched by CSS: there is no detail finer than the soft edge.
@@ -8,7 +8,6 @@
 
 const W = 128;
 const H = 160;
-const [RED_R, RED_G, RED_B] = [216, 33, 19];
 
 const smooth = (from: number, to: number, x: number) => {
   const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
@@ -17,7 +16,10 @@ const smooth = (from: number, to: number, x: number) => {
 const bump = (x: number, centre: number, width: number) =>
   Math.exp(-(((x - centre) / width) ** 2));
 
-export function createRedReveal(canvas: HTMLCanvasElement | null) {
+export function createGradientReveal(
+  canvas: HTMLCanvasElement | null,
+  [red, green, blue]: [number, number, number]
+) {
   const ctx = canvas?.getContext('2d') ?? null;
   if (canvas) {
     canvas.width = W;
@@ -65,9 +67,9 @@ export function createRedReveal(canvas: HTMLCanvasElement | null) {
           const alpha = 1 - (1 - a) * (1 - b);
 
           const at = (j * W + i) * 4;
-          data[at] = RED_R;
-          data[at + 1] = RED_G;
-          data[at + 2] = RED_B;
+          data[at] = red;
+          data[at + 1] = green;
+          data[at + 2] = blue;
           /* A touch of dither keeps the long soft edge from showing bands. */
           const dither = alpha > 0 && alpha < 1 ? ((i * 7 + j * 13) % 8) / 8 - 0.5 : 0;
           data[at + 3] = Math.round(alpha * 255 + dither);
