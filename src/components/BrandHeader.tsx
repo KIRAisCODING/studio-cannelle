@@ -63,6 +63,12 @@ export function BrandHeader() {
           <span key={word}>{word}</span>
         ))}
       </div>
+      {/* White twin of the motto, for where the footer's black lies behind it. */}
+      <div id="tagWhite" className="mono" aria-hidden="true">
+        {TAG_WORDS.map((word) => (
+          <span key={word}>{word}</span>
+        ))}
+      </div>
     </>
   );
 }

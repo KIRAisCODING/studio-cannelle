@@ -62,6 +62,9 @@ const edge = (x: number, reveal: number, time: number) => {
 /* Where along the fade the wordmark starts to turn white, and where it is fully white. */
 const WHITE_FROM = 0.68;
 const WHITE_TO = 0.86;
+/* The motto is small and thin, so it turns sooner and faster: a half-grey would be lost. */
+const MOTTO_FROM = 0.46;
+const MOTTO_TO = 0.56;
 /* Width of each slice of the mask, in pixels: narrow enough that no steps show. */
 const STRIP = 7;
 
@@ -147,12 +150,12 @@ export function createFooterScene(reduce: boolean) {
   const name = document.querySelector<HTMLElement>('#brand .nm:not(.nmWhite)');
   const white = document.querySelector<HTMLElement>('#brand .nmWhite');
 
-  const tint = (reveal: number) => {
-    if (!white || !name) return;
-    white.style.display = 'flex';
-    white.style.fontSize = name.style.fontSize;
-    white.style.left = `${name.offsetLeft}px`;
-    white.style.top = `${name.offsetTop}px`;
+  /* The motto and its white twin. The scroll timeline moves the original; the twin copies it. */
+  const motto = document.querySelector<HTMLElement>('#tag');
+  const whiteMotto = document.querySelector<HTMLElement>('#tagWhite');
+
+  /* Show an element only where the black of the field lies behind it. */
+  const mask = (white: HTMLElement, from_ = WHITE_FROM, to_ = WHITE_TO) => {
     const box = white.getBoundingClientRect();
     const scale = box.width / white.offsetWidth || 1;
     const W = window.innerWidth;
@@ -176,8 +179,8 @@ export function createFooterScene(reduce: boolean) {
       const to = Math.round(((s + 1) * STRIP - box.left) / scale);
       if (to <= 0 || from >= white.offsetWidth) continue;
       /* Each slice leans with the edge, so neighbours meet without a step. */
-      const left = level(s * STRIP, WHITE_FROM);
-      const right = level((s + 1) * STRIP, WHITE_FROM);
+      const left = level(s * STRIP, from_);
+      const right = level((s + 1) * STRIP, from_);
       const slope = (right - left) / (to - from);
       const lean = Math.hypot(1, slope);
       const angle = Math.atan2(-slope, -1);
@@ -185,7 +188,7 @@ export function createFooterScene(reduce: boolean) {
       const stop = (y: number) => (length / 2 + (y - height / 2) / lean).toFixed(1);
       const centre = (s + 0.5) * STRIP;
       images.push(
-        `linear-gradient(${angle.toFixed(4)}rad,transparent ${stop(level(centre, WHITE_FROM))}px,#000 ${stop(level(centre, WHITE_TO))}px)`
+        `linear-gradient(${angle.toFixed(4)}rad,transparent ${stop(level(centre, from_))}px,#000 ${stop(level(centre, to_))}px)`
       );
       sizes.push(`${to - from}px 100%`);
       places.push(`${from}px 0`);
@@ -197,8 +200,27 @@ export function createFooterScene(reduce: boolean) {
       style[`${prefix}Position`] = places.join();
       style[`${prefix}Repeat`] = 'no-repeat';
     }
-    /* Before the red has started there is nothing to see it against. */
-    white.style.opacity = String(smooth(0, 0.08, reveal));
+  };
+
+  const tint = (reveal: number) => {
+    if (white && name) {
+      white.style.display = 'flex';
+      white.style.fontSize = name.style.fontSize;
+      white.style.left = `${name.offsetLeft}px`;
+      white.style.top = `${name.offsetTop}px`;
+      /* Before the red has started there is nothing to see it against. */
+      white.style.opacity = String(smooth(0, 0.08, reveal));
+      mask(white);
+    }
+    if (whiteMotto && motto) {
+      whiteMotto.style.cssText = motto.style.cssText;
+      whiteMotto.style.display = 'flex';
+      whiteMotto.style.color = '#fff';
+      Array.from(whiteMotto.children).forEach((word, i) => {
+        (word as HTMLElement).style.cssText = (motto.children[i] as HTMLElement).style.cssText;
+      });
+      mask(whiteMotto, MOTTO_FROM, MOTTO_TO);
+    }
   };
 
   return {
@@ -206,6 +228,7 @@ export function createFooterScene(reduce: boolean) {
     update(reveal: number, delta: number) {
       if (!root || root.style.visibility !== 'visible') {
         if (white) white.style.display = 'none';
+        if (whiteMotto) whiteMotto.style.display = 'none';
         return;
       }
       if (!reduce) clock += delta / 1000;

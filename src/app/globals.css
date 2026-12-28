@@ -13,7 +13,7 @@ body{background:var(--red);color:var(--ink);font-family:var(--font-poppins),Helv
 #star{position:absolute;left:50%;top:50%;width:.66em;z-index:5;pointer-events:none;filter:drop-shadow(0 .03em .05em rgba(0,0,0,.35))}
 #star img{width:100%;display:block}
 #meta{display:flex;justify-content:flex-end;gap:12vw;font:400 1.15vw var(--font-dm-mono),monospace;margin-top:.5vw;opacity:0;white-space:nowrap}
-#tag{left:33.6vw;width:32.8vw;top:11.6vh;display:flex;justify-content:space-between;font:500 1.12vw var(--font-poppins);opacity:0;z-index:40}
+#tag,#tagWhite{left:33.6vw;width:32.8vw;top:11.6vh;display:flex;justify-content:space-between;font:500 1.12vw var(--font-poppins);opacity:0;z-index:40}
 #hero{left:0;top:0;width:100%;height:100%;pointer-events:none;color:#fff;z-index:20}
 #hero .l1,#hero .l2{position:absolute;font:700 3.65vw/1 var(--font-inter-tight),sans-serif;white-space:nowrap}
 #hero .l1{left:27.5vw;top:47vh}#hero .l2{left:48.7vw;top:55.5vh}
@@ -57,7 +57,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 @media (max-width:760px){.tile{width:150px;height:200px;left:-75px;top:-100px}.tile b{font-size:36px}.lab{font-size:2.4vw}nav{font-size:3.2vw}}
 @media (pointer:fine){*{cursor:none!important}}
 #scroller{height:2381vh}
-#brand,#tag{color:#050505}.gap{width:.26em}
+#brand,#tag,#tagWhite{color:#050505}.gap{width:.26em}
 #hero .l1,#hero .l2{font-size:4.7vw}#hero .l1{left:24vw;top:43vh}#hero .l2{left:45vw;top:54vh}
 #star{opacity:0;left:0;top:0;width:100px;z-index:42;filter:none;pointer-events:none}
 #star img{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:filter .5s}
@@ -167,7 +167,7 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 .svcp .actions{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;border-top:1px solid #333;padding-top:5vh;font:400 14px var(--font-dm-mono),monospace;letter-spacing:.12em;text-transform:uppercase}
 @media (max-width:760px){.svcp li{grid-template-columns:1fr;gap:2vh}}
 /* Phones: the vw-sized tagline is unreadable. */
-@media (max-width:760px){#tag{left:18vw;width:64vw;font-size:9px}}
+@media (max-width:760px){#tag,#tagWhite{left:18vw;width:64vw;font-size:9px}}
 /* Process → Enquiry window dressing. */
 #enqWipe{position:absolute;left:0;top:0;width:100%;height:200%;visibility:hidden;background:#141414;z-index:1}
 .xmark{top:50%;width:22px;height:22px;margin-top:-11px;left:9vw;z-index:29;opacity:0;pointer-events:none}
@@ -293,3 +293,4 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 }
 /* The white twin of the wordmark. The footer scene masks it to the black of the gradient. */
 #brand .nm.nmWhite{position:absolute;display:none;margin:0;color:#fff;pointer-events:none;-webkit-mask-image:none;mask-image:none}
+#tagWhite{display:none;color:#fff;pointer-events:none}
