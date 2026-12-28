@@ -47,6 +47,12 @@ export function BrandHeader() {
           <span className="gap" />
           <SplitWord text="CANNELLE" />
         </h1>
+        {/* The same name in white, shown in the footer only where black lies behind it. */}
+        <div className="nm nmWhite" aria-hidden="true">
+          <SplitWord text="STUDIO" />
+          <span className="gap" />
+          <SplitWord text="CANNELLE" />
+        </div>
         <div id="meta">
           <span id="clk">{clock}</span>
           <span>MUMBAI</span>

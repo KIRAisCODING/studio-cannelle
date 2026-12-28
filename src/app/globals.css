@@ -291,3 +291,5 @@ nav a{color:var(--ink);text-decoration:none;position:relative}nav a:nth-child(2)
 @media (min-width:761px) and (orientation:portrait){
 #footHorse{width:60vw;bottom:16vh}
 }
+/* The white twin of the wordmark. The footer scene masks it to the black of the gradient. */
+#brand .nm.nmWhite{position:absolute;display:none;margin:0;color:#fff;pointer-events:none;-webkit-mask-image:none;mask-image:none}
