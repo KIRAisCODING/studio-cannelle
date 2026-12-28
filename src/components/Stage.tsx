@@ -35,6 +35,10 @@ export function Stage() {
         <CarouselSection activeIndex={activeProject} />
         <IntroSection />
         <ServicesSection activeIndex={scrollService} />
+        {/* Section transitions: the incoming colour spreading over the outgoing page. */}
+        <canvas id="revealShowcase" className="reveal" aria-hidden="true" />
+        <canvas id="revealReferral" className="reveal" aria-hidden="true" />
+        <canvas id="revealPhilosophy" className="reveal" aria-hidden="true" />
         <ReferralSection />
         <HorsePhilosophy />
         <ProcessSection />
