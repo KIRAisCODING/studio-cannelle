@@ -1,4 +1,6 @@
-import { FOOTER_CONTACTS, FOOTER_EMAIL, SOCIAL_LINKS } from '../data/content';
+import { SITE } from '../config/site';
+import { FOOTER_CONTACTS, SOCIAL_LINKS } from '../data/content';
+import { LegalLinks } from './site/LegalLinks';
 
 /** The closing scene. Its gradient and horse are drawn by hooks/footerScene.ts. */
 export function FooterSection() {
@@ -18,10 +20,11 @@ export function FooterSection() {
         ))}
         <p>
           <span>Mail us at</span>
-          <a href={`mailto:${FOOTER_EMAIL}`} data-c="">
-            {FOOTER_EMAIL}
+          <a href={`mailto:${SITE.email}`} data-c="">
+            {SITE.email}
           </a>
         </p>
+        <p className="footPlace">{SITE.address || SITE.city}</p>
       </address>
 
       <ul className="footSocial">
@@ -34,6 +37,8 @@ export function FooterSection() {
           </li>
         ))}
       </ul>
+
+      <LegalLinks />
     </section>
   );
 }

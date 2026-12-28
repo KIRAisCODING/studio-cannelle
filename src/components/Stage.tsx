@@ -16,6 +16,7 @@ import { HorsePhilosophy } from './philosophy/HorsePhilosophy';
 import { ProcessSection } from './ProcessSection';
 import { ReferralSection } from './ReferralSection';
 import { ServicesSection } from './ServicesSection';
+import { StickyCta } from './site/StickyCta';
 
 export function Stage() {
   const [activeProject, setActiveProject] = useState(0);
@@ -45,6 +46,16 @@ export function Stage() {
         <div id="hint">SCROLL ↓</div>
       </div>
       <BrandHeader />
+      {/* The first screen's two ways in; they leave as the brand settles into the header. */}
+      <div className="heroCtas">
+        <a className="cta solid" href="/contact" data-cta="hero-start-a-project" data-c="">
+          Start a project ↗
+        </a>
+        <a className="cta" href="/work" data-cta="hero-explore-our-work" data-c="">
+          Explore our work
+        </a>
+      </div>
+      <StickyCta home />
       {/* Window for Process → Enquiry: a dark panel, then the form, rise inside it. */}
       <div id="frame">
         <div id="enqWipe" aria-hidden="true" />

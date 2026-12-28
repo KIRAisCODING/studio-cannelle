@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { DM_Mono, Inter_Tight, Poppins } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { CookieConsent } from '../components/site/CookieConsent';
+import { SITE } from '../config/site';
 import './globals.css';
+import './site.css';
 
 const interTight = Inter_Tight({
   subsets: ['latin'],
@@ -19,22 +22,23 @@ const dmMono = DM_Mono({
   variable: '--font-dm-mono',
 });
 
-export const metadata: Metadata = {
-  title: 'Studio Cannelle — We add spice to your brand',
-  description:
-    'Studio Cannelle, a Mumbai creative design studio website. Scroll-driven experience with a galloping black horse on red, a chrome star logo that travels between sections, blur transitions between red, white and black pages, a 3D carousel, services, a referral coupon, philosophy, process, an enquiry form and a red-to-black footer with a galloping red horse.',
-};
+/* Without a configured domain Next.js falls back to the address it is running on. */
+export const metadata: Metadata = SITE.url ? { metadataBase: new URL(SITE.url) } : {};
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  themeColor: '#d82113',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${interTight.variable} ${poppins.variable} ${dmMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <CookieConsent />
+      </body>
     </html>
   );
 }

@@ -17,7 +17,7 @@ function getISTTime(): string {
 
 function SplitWord({ text }: { text: string }) {
   return (
-    <span className="m">
+    <span className="m" aria-hidden="true">
       <span className="w">
         {[...text].map((char, idx) => (
           <i key={idx}>{char}</i>
@@ -41,7 +41,7 @@ export function BrandHeader() {
   return (
     <>
       <div id="brand">
-        <h1 className="nm">
+        <h1 className="nm" aria-label="Studio Cannelle">
           <SplitWord text="STUDIO" />
           {/* The travelling star (#star) docks in this space; there is only the one. */}
           <span className="gap" />
