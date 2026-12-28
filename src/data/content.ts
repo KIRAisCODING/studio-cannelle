@@ -1,9 +1,22 @@
 export const EMAIL = 'hello@studiocannelle.com';
 
+/* The footer's details, as supplied in the footer design. */
+export const FOOTER_EMAIL = 'studio@cannelle.xyz';
+export const FOOTER_CONTACTS = [
+  { name: 'Harsheel Chawda', phone: '+91 81693 31676' },
+  { name: 'Meet Pardeshi', phone: '+91 93243 40861' },
+];
+/** Add each address here; until then the name shows without a link. */
+export const SOCIAL_LINKS = [
+  { label: 'Threads', href: '' },
+  { label: 'LinkedIn', href: '' },
+  { label: 'X.com', href: '' },
+  { label: 'Instagram', href: '' },
+];
+
 export const ASSETS = {
   star: '/assets/images/star.png',
   couponMark: '/assets/images/coupon-mark.png',
-  footerSunset: '/assets/images/footer-sunset.jpg',
   phil: [
     '/assets/images/phil-1.jpg',
     '/assets/images/phil-2.jpg',
