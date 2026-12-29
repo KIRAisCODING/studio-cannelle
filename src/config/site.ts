@@ -15,6 +15,8 @@ export const SITE = {
   url: clean(process.env.NEXT_PUBLIC_SITE_URL).replace(/\/+$/, ''),
   /** Shown publicly, and used for the send-by-email fallback. */
   email: clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL) || 'studio@cannelle.xyz',
+  /** Shown in the footers only. */
+  footerEmail: 'contact@studiocannelle.xyz',
   /** The city the header already shows. It is not a postal address. */
   city: 'Mumbai, India',
   /** A real or approved postal address. Empty: none is shown. */

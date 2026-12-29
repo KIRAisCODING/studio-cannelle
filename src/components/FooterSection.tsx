@@ -20,8 +20,8 @@ export function FooterSection() {
         ))}
         <p>
           <span>Mail us at</span>
-          <a href={`mailto:${SITE.email}`} data-c="">
-            {SITE.email}
+          <a href={`mailto:${SITE.footerEmail}`} data-c="">
+            {SITE.footerEmail}
           </a>
         </p>
         <p className="footPlace">{SITE.address || SITE.city}</p>
