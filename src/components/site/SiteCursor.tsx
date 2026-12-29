@@ -17,7 +17,9 @@ export function SiteCursor() {
       el.style.opacity = '1';
       x(e.clientX);
       y(e.clientY);
-      el.classList.toggle('over', !!(e.target as Element).closest?.('a,button,input,textarea,label'));
+      /* Over the menu it stays as it is, as on the home page. */
+      const at = e.target as Element;
+      el.classList.toggle('over', !at.closest?.('nav') && !!at.closest?.('a,button,input,textarea,label'));
     };
     window.addEventListener('mousemove', move);
     return () => window.removeEventListener('mousemove', move);

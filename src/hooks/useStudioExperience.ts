@@ -40,6 +40,25 @@ const SHIFT = 14;
 /** Extra length given to the philosophy section so each of its four stops has room. */
 const EXTRA = 46;
 
+/** Room added before Services, and before Process, for their section transitions. */
+const SERVICES_ROOM = 7;
+const PROCESS_ROOM = 10;
+/** Where each of those rooms is opened, in the time that exists when it is added. */
+const SERVICES_FROM = 120;
+const PROCESS_FROM = 243.5;
+/** When the colour starts to spread, in final time. */
+const SERVICES_REVEAL = 116;
+const PROCESS_REVEAL = 242;
+/** Where the enquiry form is fully in. */
+const ENQUIRY_AT = 209 + EXTRA + SHIFT + SERVICES_ROOM + PROCESS_ROOM;
+/** Seconds the animation takes to catch up with the scroll. */
+const SCRUB = 1.6;
+/** Without motion, Philosophy simply fades out this long after PROCESS_REVEAL. */
+const SPREAD_REDUCED = 10;
+
+/** Timeline length of one section transition. */
+const SPREAD = 11.5;
+
 /** Pre-shift timeline ranges (post-shift times are these + SHIFT). */
 const PROC_RANGE: [number, number] = [177, 195];
 
@@ -302,6 +321,8 @@ export function useStudioExperience(
         ['#revealShowcase', [0, 0, 0], '#000000'],
         ['#revealReferral', [255, 255, 255], '#ffffff'],
         ['#revealPhilosophy', [216, 33, 19], '#d82113'],
+        ['#revealServices', [0, 0, 0], '#000000'],
+        ['#revealProcess', [216, 33, 19], '#d82113'],
       ] as const
     ).map(([id, rgb, page]) => ({
       id,
@@ -309,7 +330,7 @@ export function useStudioExperience(
       r: 0,
       layer: createGradientReveal(document.querySelector<HTMLCanvasElement>(id), [...rgb]),
     }));
-    const [toShowcase, toReferral, toPhilosophy] = reveals;
+    const [toShowcase, toReferral, toPhilosophy, toServices, toProcess] = reveals;
     const revealTicker = () => reveals.forEach((v) => v.layer.draw(v.r));
     gsap.ticker.add(revealTicker);
 
@@ -336,7 +357,7 @@ export function useStudioExperience(
           trigger: '#scroller',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 1.1,
+          scrub: SCRUB,
         },
       });
 
@@ -370,7 +391,6 @@ export function useStudioExperience(
 
       /* The colour spreads behind the departing section. Only once it covers the screen does the
          page itself take that colour and the layer step aside. */
-      const SPREAD = 11.5;
       const reveal = (v: (typeof reveals)[number], at: number) =>
         timeline
           .set(v.id, { visibility: 'visible' }, at - 0.2)
@@ -431,8 +451,7 @@ export function useStudioExperience(
       timeline.fromTo('#carousel', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 6, ease: 'power3.out' }, 82)
         .fromTo(cr, { v: 0 }, { v: 3.98, duration: 26, ease: 'none' }, 82)
         .to('#wl', { opacity: 1, duration: 2 }, 85)
-        .to('#wl', { opacity: 0, duration: 2 }, 102)
-        .to('#carousel', { scale: 2.6, opacity: 0, duration: 5, ease: 'power3.in' }, 104);
+        .to('#wl', { opacity: 0, duration: 2 }, 102);
       /* 6 services: centred list, scroll highlights one */
       sec('#svc', 107, 131, 0);
       /* Out of the way of the list's See all link, then back. */
@@ -468,14 +487,13 @@ export function useStudioExperience(
       /* The red is complete before the horse starts. */
       reveal(toPhilosophy, 145);
       timeline.to('#cur', { '--cc': WH, duration: 5 }, 150);
-      timeline.to('nav a', { color: '#f0ede5', duration: 5 }, 150)
-        /* Back to the red page and dark type before Process. */
-        .to('nav a', { color: '#050505', duration: 1 }, 176)
-        .to('#stage', { backgroundColor: '#d82113', duration: 1 }, 176)
-        .to('#cur', { '--cc': BK, duration: 1 }, 176);
+      timeline.to('nav a', { color: '#f0ede5', duration: 5 }, 150);
       S(151, 8, K5);
       timeline.to('nav', { opacity: 1, duration: 3 }, 155);
-      sec('#phil', 156, 176);
+      /* It does not fade out: Process's red spreads over it (added below). */
+      timeline
+        .set('#phil', { visibility: 'visible' }, 155.8)
+        .fromTo('#phil', { opacity: 0, filter: 'blur(22px)' }, { opacity: 1, filter: 'blur(0px)', duration: 3 }, 156);
       /* Process stays fully visible while the page shrinks. */
       timeline.set('#proc', { visibility: 'visible', opacity: 1 }, 176.8)
         .set('#proc', { visibility: 'hidden' }, 199.2);
@@ -550,7 +568,8 @@ export function useStudioExperience(
         .set('#foot', { pointerEvents: 'auto' }, 228)
         .to({}, { duration: 4 }, 230);
 
-      timeline.to('#lead .wd:not(.k) .ff', { color: '#000', stagger: 0.95, duration: 3, ease: 'none' }, 69);
+      /* From the first word of the sentence, finishing as the showcase's black starts to rise. */
+      timeline.to('#lead .wd .ff', { color: '#000', stagger: { amount: 19 }, duration: 3, ease: 'none' }, 64);
       /* Everything after the philosophy section moves along to make room for it. */
       timeline.shiftChildren(EXTRA, true, 176);
       timeline.shiftChildren(SHIFT, true, 77);
@@ -566,6 +585,23 @@ export function useStudioExperience(
         .to('#svc', { opacity: 0, duration: 3 }, 131 + SHIFT)
         .to('#brand,#tag', { color: '#050505', duration: 1.8 }, 133 + SHIFT)
         .to('#cur', { '--cc': BK, duration: 3 }, 132 + SHIFT);
+
+      /* Showcase → Services: both black, so the soft edge shows against the work it covers. */
+      timeline.shiftChildren(SERVICES_ROOM, true, SERVICES_FROM);
+      reveal(toServices, SERVICES_REVEAL);
+      timeline
+        .to('#carousel', { scale: 1.15, duration: SPREAD, ease: 'power1.in' }, SERVICES_REVEAL)
+        .set('#carousel', { opacity: 0 }, SERVICES_REVEAL + SPREAD + 0.2);
+
+      /* Philosophy → Process, once the horse has finished: the clip ends at PHIL_TO. */
+      timeline.shiftChildren(PROCESS_ROOM, true, PROCESS_FROM);
+      reveal(toProcess, PROCESS_REVEAL);
+      timeline
+        .set('#phil', { pointerEvents: 'none' }, PROCESS_REVEAL + 1)
+        .to('nav a', { color: '#050505', duration: 1 }, PROCESS_REVEAL + 1)
+        .to('#cur', { '--cc': BK, duration: 1 }, PROCESS_REVEAL + 1)
+        /* Opacity too: the statement on screen declares itself visible, whatever its parent says. */
+        .set('#phil', { visibility: 'hidden', opacity: 0 }, PROCESS_REVEAL + SPREAD + 0.2);
       tl = timeline;
     }
 
@@ -579,7 +615,7 @@ export function useStudioExperience(
           trigger: '#scroller',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 1.1,
+          scrub: SCRUB,
         },
       });
       const WH = 'rgb(255,255,255)';
@@ -672,9 +708,8 @@ export function useStudioExperience(
         .to('#cur', { '--cc': WH, duration: 3 }, 150)
         .to(nav, { opacity: 1, duration: 2 }, 155)
         .to('nav a', { color: '#f0ede5', duration: 3 }, 150)
-        .to('nav a', { color: '#050505', duration: 1 }, 176)
         .to('#stage', { backgroundColor: '#d82113', duration: 1 }, 176);
-      show('#phil', 156, 176);
+      timeline.to('#lead .wd .ff', { color: '#000', stagger: { amount: 19 }, duration: 3 }, 64);
 
       timeline.set('#proc', { visibility: 'visible', opacity: 1 }, 176.8)
         .set('#proc', { visibility: 'hidden' }, 196);
@@ -705,6 +740,11 @@ export function useStudioExperience(
         .to({}, { duration: 4 }, 230);
       timeline.shiftChildren(EXTRA, true, 176);
       timeline.shiftChildren(SHIFT, true, 77);
+      timeline.shiftChildren(SERVICES_ROOM, true, SERVICES_FROM);
+      timeline.shiftChildren(PROCESS_ROOM, true, PROCESS_FROM);
+      /* In final time, so that it fades just as Process appears. */
+      show('#phil', 156 + SHIFT + SERVICES_ROOM, PROCESS_REVEAL + SPREAD_REDUCED);
+      timeline.to('nav a', { color: '#050505', duration: 1 }, PROCESS_REVEAL + SPREAD_REDUCED);
       tl = timeline;
     }
 
@@ -715,15 +755,15 @@ export function useStudioExperience(
         else build();
       });
       ScrollTrigger.refresh();
-      if (window.location.hash === '#services') scrollToTime(112 + SHIFT, 'auto');
-      if (window.location.hash === '#enquiry') scrollToTime(209 + EXTRA + SHIFT, 'auto');
+      if (window.location.hash === '#services') scrollToTime(112 + SHIFT + SERVICES_ROOM, 'auto');
+      if (window.location.hash === '#enquiry') scrollToTime(ENQUIRY_AT, 'auto');
     });
 
     /* "Philosophy" / "Process" 3D flip: X -90° → 0°, 0.8s, re-armed every visit. */
     const flipEls = $$('#phil .h2,#proc .h2');
     const flipRanges: [number, number][] = [
-      [156 + SHIFT, 176 + EXTRA + SHIFT],
-      [PROC_RANGE[0] + EXTRA + SHIFT, PROC_RANGE[1] + EXTRA + SHIFT],
+      [156 + SHIFT + SERVICES_ROOM, PROCESS_REVEAL + SPREAD],
+      [PROCESS_REVEAL + SPREAD, PROC_RANGE[1] + EXTRA + SHIFT + SERVICES_ROOM + PROCESS_ROOM],
     ];
     const flipped = [false, false];
     const flipTicker = () => {
@@ -756,16 +796,15 @@ export function useStudioExperience(
 
     /* The philosophy clip follows the scroll position itself (not the smoothed timeline), and a
        drag or a number there scrolls the page: one value, so the two can never disagree. */
-    const PHIL_FROM = 158 + SHIFT;
-    const PHIL_TO = 174 + EXTRA + SHIFT;
+    const PHIL_FROM = 158 + SHIFT + SERVICES_ROOM;
+    const PHIL_TO = 174 + EXTRA + SHIFT + SERVICES_ROOM;
     const scrollRoom = () => document.documentElement.scrollHeight - window.innerHeight;
     let philAt = -1;
     const philTicker = () => {
       if (!tl) return;
       const t = (window.scrollY / scrollRoom()) * tl.duration();
-      /* Which call to action is up: the pair on the first screens, then the phone bar, and
-         neither over the enquiry form or the footer. */
-      const cta = t < 46 ? 'hero' : t < 248 ? 'bar' : 'none';
+      /* The phone bar stays off the first screens, the enquiry form and the footer. */
+      const cta = t >= 46 && t < ENQUIRY_AT - 21 ? 'bar' : 'none';
       if (document.documentElement.dataset.cta !== cta) document.documentElement.dataset.cta = cta;
       /* A menu that has faded out must not still be clickable or tabbable. */
       const shown = +gsap.getProperty(nav, 'opacity') > 0.05 ? '' : 'hidden';
@@ -804,7 +843,7 @@ export function useStudioExperience(
       const max = document.documentElement.scrollHeight - window.innerHeight;
       window.scrollTo({ top: Math.min(1, time / d) * max, behavior });
     }
-    const onGotoEnquiry = () => scrollToTime(209 + EXTRA + SHIFT, reduce ? 'auto' : 'smooth');
+    const onGotoEnquiry = () => scrollToTime(ENQUIRY_AT, reduce ? 'auto' : 'smooth');
     window.addEventListener('studio:enquiry', onGotoEnquiry);
 
     const horseTicker = () => {
@@ -835,7 +874,7 @@ export function useStudioExperience(
     const footerTicker = (_: number, delta: number) => {
       if (!tl) return;
       /* Fetch the horse while the visitor is still on the form. */
-      if (tl.time() > 196) footer.preload();
+      if (tl.time() > ENQUIRY_AT - 73) footer.preload();
       footer.update(scene.r, delta);
     };
     gsap.ticker.add(footerTicker);

@@ -40,21 +40,14 @@ export function Stage() {
         <canvas id="revealShowcase" className="reveal" aria-hidden="true" />
         <canvas id="revealReferral" className="reveal" aria-hidden="true" />
         <canvas id="revealPhilosophy" className="reveal" aria-hidden="true" />
+        <canvas id="revealServices" className="reveal" aria-hidden="true" />
+        <canvas id="revealProcess" className="reveal" aria-hidden="true" />
         <ReferralSection />
         <HorsePhilosophy />
         <ProcessSection />
         <div id="hint">SCROLL ↓</div>
       </div>
       <BrandHeader />
-      {/* The first screen's two ways in; they leave as the brand settles into the header. */}
-      <div className="heroCtas">
-        <a className="cta solid" href="/contact" data-cta="hero-start-a-project" data-c="">
-          Start a project ↗
-        </a>
-        <a className="cta" href="/work" data-cta="hero-explore-our-work" data-c="">
-          Explore our work
-        </a>
-      </div>
       <StickyCta home />
       {/* Window for Process → Enquiry: a dark panel, then the form, rise inside it. */}
       <div id="frame">

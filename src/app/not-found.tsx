@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Navigation } from '../components/Navigation';
 import { BackButton } from '../components/site/BackButton';
 import { SiteCursor } from '../components/site/SiteCursor';
 import { Wordmark } from '../components/site/Wordmark';
@@ -28,6 +29,7 @@ export default function NotFound() {
       <p className="nfFoot">
         The page you are looking for doesn’t exist, or another error occurred.
       </p>
+      <Navigation className="siteNav" />
       <SiteCursor />
     </div>
   );
