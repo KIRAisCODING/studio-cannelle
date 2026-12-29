@@ -91,6 +91,13 @@ export function setAnalytics(allowed: boolean) {
        * from the query string.
        */
       const page_referrer = document.referrer.split(/[?#]/)[0];
+      /* Analytics only: the visitor was not asked about advertising, so it stays denied. */
+      w.gtag('consent', 'default', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
       w.gtag('set', {
         send_page_view: false,
         page_location: address(),
