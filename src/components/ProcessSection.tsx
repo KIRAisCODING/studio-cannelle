@@ -8,7 +8,7 @@ export function ProcessSection() {
 
   return (
     <section className="sec" id="proc">
-      <div className="h2">PROCESS</div>
+      <h2 className="h2">PROCESS</h2>
       <div className="rows" onMouseLeave={() => setActiveIdx(null)}>
         {PROCESS_STEPS.map((step, i) => (
           <div

@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ANALYTICS } from '../../config/site';
 import { analyticsConfigured, setAnalytics, track, trackPage } from '../../lib/analytics';
+import { linkEvent } from '../../lib/linkEvents';
 import { CONSENT_OPEN, readConsent, saveConsent, type Consent } from '../../lib/consent';
 
 const NONE: Consent = { analytics: false, marketing: false };
@@ -25,10 +26,14 @@ export function CookieConsent() {
       setDraft(readConsent() ?? NONE);
       setView('panel');
     };
-    /* Calls to action are counted by their data-cta name. */
+    /* Calls to action are counted by their data-cta name, contact links by their kind. */
     const click = (e: MouseEvent) => {
-      const cta = (e.target as Element).closest?.<HTMLElement>('[data-cta]');
-      if (cta) track('cta_click', { cta: cta.dataset.cta!, page: window.location.pathname });
+      const target = e.target as Element;
+      const page = window.location.pathname;
+      const cta = target.closest?.<HTMLElement>('[data-cta]');
+      if (cta) track('cta_click', { cta: cta.dataset.cta!, page });
+      const event = linkEvent(target.closest?.('a')?.getAttribute('href') ?? '');
+      if (event) track(event, { page });
     };
     window.addEventListener(CONSENT_OPEN, open);
     document.addEventListener('click', click, true);

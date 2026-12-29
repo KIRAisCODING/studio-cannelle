@@ -21,7 +21,7 @@ export function IntroSection() {
               <span className={`wd${i < 10 ? ' k' : ''}`}>
                 <span className="fl">
                   <span className="ff">{word}</span>
-                  <span className="bk">{word}</span>
+                  <span className="bk" data-w={word} aria-hidden="true" />
                 </span>
               </span>
             )}

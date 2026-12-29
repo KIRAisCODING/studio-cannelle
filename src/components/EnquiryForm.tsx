@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import { SITE } from '../config/site';
+import { LEAD_MARK } from '../lib/analytics';
 import { SERVICE_OPTIONS } from '../data/content';
 import { LIMITS, readEnquiry, validateEnquiry, type Enquiry, type EnquiryErrors } from '../lib/validation';
 
@@ -87,6 +88,11 @@ export function EnquiryForm({ submitLabel = 'Send enquiry →' }: { submitLabel?
       const body = await res.json().catch(() => null);
       if (res.ok && body?.ok === true) {
         setStatus('sent');
+        try {
+          sessionStorage.setItem(LEAD_MARK, '1');
+        } catch {
+          /* Storage blocked: the enquiry is sent, it just goes uncounted. */
+        }
         window.location.assign('/thank-you');
         return;
       }

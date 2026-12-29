@@ -22,18 +22,17 @@ export function pageMetadata({ title, description, path, image = OG_IMAGE, noind
   return {
     title,
     description,
-    /* A canonical address only once there is a real domain to build it from. */
-    ...(SITE.url ? { alternates: { canonical: path } } : {}),
+    alternates: { canonical: path },
     openGraph: {
       type: 'website',
       siteName: SITE.name,
       locale: 'en_IN',
       title,
       description,
-      ...(SITE.url ? { url: path } : {}),
+      url: path,
       images: [image],
     },
-    twitter: { card: 'summary_large_image', title, description, images: [image.url] },
+    twitter: { card: 'summary_large_image', title, description, images: [{ url: image.url, alt: image.alt }] },
     ...(noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }

@@ -31,9 +31,13 @@ export function FooterSection() {
         {SOCIAL_LINKS.map((link) => (
           <li key={link.label}>
             {/* Without an address yet, the name shows but is not a link. */}
-            <a href={link.href || undefined} target="_blank" rel="noreferrer" data-c="">
-              {link.label}
-            </a>
+            {link.href ? (
+              <a href={link.href} target="_blank" rel="noreferrer" data-c="">
+                {link.label}
+              </a>
+            ) : (
+              <span data-c="">{link.label}</span>
+            )}
           </li>
         ))}
       </ul>

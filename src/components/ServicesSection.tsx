@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { SERVICES } from '../data/content';
+import { whenSettled } from '../lib/whenSettled';
 import { ServicesHeadline } from './ServicesHeadline';
 
 interface ServicesProps {
@@ -12,6 +13,9 @@ interface ServicesProps {
 export function ServicesSection({ activeIndex = 0 }: ServicesProps) {
   const [hovered, setHovered] = useState<number | null>(null);
   const active = hovered ?? activeIndex;
+  /* The visuals are far down the story, so they wait for the first screen. */
+  const [near, setNear] = useState(false);
+  useEffect(() => whenSettled(() => setNear(true)), []);
 
   useEffect(() => setHovered(null), [activeIndex]);
 
@@ -30,11 +34,11 @@ export function ServicesSection({ activeIndex = 0 }: ServicesProps) {
             service.image ? (
               <img
                 key={service.title}
-                src={service.image.src}
+                src={near ? service.image.src : undefined}
                 alt=""
                 className={i === active ? 'on' : undefined}
-                loading="eager"
                 decoding="async"
+                fetchPriority="low"
               />
             ) : null
           )}

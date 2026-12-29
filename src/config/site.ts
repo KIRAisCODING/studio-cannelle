@@ -8,13 +8,16 @@
 
 const clean = (v: string | undefined) => (v ?? '').trim();
 
+/** The live domain. NEXT_PUBLIC_SITE_URL overrides it if the canonical host ever changes. */
+const PRODUCTION_URL = 'https://studiocannelle.xyz';
+
 export const SITE = {
   name: 'StudioCannelle',
   tagline: 'We add spice to your brand.',
-  /** Production origin, e.g. https://example.com. Empty until there is a real domain. */
-  url: clean(process.env.NEXT_PUBLIC_SITE_URL).replace(/\/+$/, ''),
-  /** Shown publicly, and used for the send-by-email fallback. */
-  email: clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL) || 'studio@cannelle.xyz',
+  /** Canonical origin for canonical tags, sitemap, social links and structured data. */
+  url: (clean(process.env.NEXT_PUBLIC_SITE_URL) || PRODUCTION_URL).replace(/\/+$/, ''),
+  /** The one public address: pages, footers, legal drafts, mail links and structured data. */
+  email: clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL) || 'contact@studiocannelle.xyz',
   /** The city the header already shows. It is not a postal address. */
   city: 'Mumbai, India',
   /** A real or approved postal address. Empty: none is shown. */
