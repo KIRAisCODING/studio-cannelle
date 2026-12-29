@@ -98,13 +98,24 @@ export function useStudioExperience(
     const videos: HTMLVideoElement[] = [];
     const textures: THREE.Texture[] = [];
 
+    /** True where the browser cannot draw WebGL: the carousel then shows plain posters. */
+    let flat = false;
+
     function initGL() {
       const canvas = $<HTMLCanvasElement>('#cg');
-      const renderer = new THREE.WebGLRenderer({
-        canvas,
-        antialias: false,
-        alpha: true,
-      });
+      let renderer: THREE.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: false,
+          alpha: true,
+        });
+      } catch {
+        flat = true;
+        car.dataset.flat = '';
+        onProjectChange(0);
+        return;
+      }
       renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setClearColor(0, 0);
@@ -182,6 +193,14 @@ export function useStudioExperience(
     }
 
     function drawGL() {
+      if (flat) {
+        const shown = ((Math.round(snap(cr.v)) % 4) + 4) % 4;
+        if (shown !== lastI) {
+          lastI = shown;
+          onProjectChange(shown);
+        }
+        return;
+      }
       if (!cgl) initGL();
       if (!cgl) return;
       pos += (snap(cr.v) - pos) * 0.12;

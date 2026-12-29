@@ -50,11 +50,12 @@ pages, footers, legal drafts, mail links and structured data.
 ## Analytics
 
 Off unless `NEXT_PUBLIC_ANALYTICS_PROVIDER` and `NEXT_PUBLIC_ANALYTICS_ID` are set, and then only after
-the visitor accepts. GA4 and Plausible run only on the production hostname (or `www.`).
+the visitor accepts. GA4 and Plausible run only on the production hostname (or `www.`). Ad consent stays
+denied (`ad_storage`, `ad_user_data`, `ad_personalization`), because visitors are only asked about analytics.
 
 | Event | When | Parameters |
 | --- | --- | --- |
-| `page_view` | Each page | Address without query string, title |
+| `page_view` | Each page | Address (only `utm_` campaign tags kept from the query), title |
 | `cta_click` | A call-to-action button | Button name, page |
 | `phone_click`, `email_click` | A `tel:` or `mailto:` link | Page |
 | `whatsapp_click`, `instagram_click` | Such a link. **The site has none yet** | Page |

@@ -7,6 +7,8 @@ export function CarouselSection({ activeIndex = 0 }: { activeIndex?: number }) {
     <>
       <div id="carousel">
         <canvas id="cg" />
+        {/* Shown only without WebGL. Lazy and hidden, so otherwise it is never fetched. */}
+        <img className="flatShot" src={active.poster} alt={`${active.name} project`} loading="lazy" />
         <div className="hit" data-c="[VIEW]" />
         <ul className="pl" id="pl">
           {PROJECTS.map((project, i) => {

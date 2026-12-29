@@ -3,6 +3,7 @@
  * said yes. Nothing is requested from the provider before then, and no personal details are sent.
  */
 import { ANALYTICS, SITE } from '../config/site';
+import { campaignUrl } from './campaignUrl';
 
 type Props = Record<string, string>;
 type Win = Window & {
@@ -39,14 +40,17 @@ export function track(name: string, props: Props = {}) {
   else (w.__scEvents ??= []).push({ name, props });
 }
 
-/** One view per page address, however often it is asked. The query string is left off. */
+const address = () => campaignUrl(window.location.origin, window.location.pathname, window.location.search);
+
+/** One view per page path, however often it is asked. Only campaign tags are kept from the query. */
 export function trackPage() {
   const path = window.location.pathname;
   if (!on || path === lastPage) return;
   lastPage = path;
-  const location = window.location.origin + path;
+  const location = address();
   if (ANALYTICS.provider === 'plausible') (window as unknown as Win).plausible?.('pageview');
-  else track('page_view', { page_location: location, page_title: document.title });
+  else if (ANALYTICS.provider === 'ga4') (window as unknown as Win).gtag?.('set', { page_location: location });
+  if (ANALYTICS.provider !== 'plausible') track('page_view', { page_location: location, page_title: document.title });
 }
 
 /** Visits to localhost, staging and previews are never sent to a real analytics account. */
@@ -81,10 +85,26 @@ export function setAnalytics(allowed: boolean) {
         // eslint-disable-next-line prefer-rest-params
         w.dataLayer!.push(arguments);
       };
+      /*
+       * These must come before 'js'. The Google tag can send a page view of its own as soon as it
+       * reads 'js', before 'config' is seen. Addresses keep their campaign tags and nothing else
+       * from the query string.
+       */
+      const page_referrer = document.referrer.split(/[?#]/)[0];
+      /* Analytics only: the visitor was not asked about advertising, so it stays denied. */
+      w.gtag('consent', 'default', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+      w.gtag('set', {
+        send_page_view: false,
+        page_location: address(),
+        ...(page_referrer && { page_referrer }),
+      });
       w.gtag('js', new Date());
-      /* The address without its query string, so nothing typed into a link is ever sent. */
-      const page_location = window.location.origin + window.location.pathname;
-      w.gtag('config', ANALYTICS.id, { send_page_view: false, page_location });
+      w.gtag('config', ANALYTICS.id, { send_page_view: false });
       addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ANALYTICS.id)}`);
     } else if (ANALYTICS.provider === 'plausible') {
       const queue = (...args: unknown[]) => void (queue.q ??= [] as unknown[]).push(args);
