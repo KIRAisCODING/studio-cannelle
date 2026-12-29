@@ -22,7 +22,7 @@ export function PageShell({ children, current, sticky = true }: { children: Reac
       <main id="content">{children}</main>
       <footer className="pageFoot">
         <p>
-          <a href={`mailto:${SITE.footerEmail}`}>{SITE.footerEmail}</a> · {SITE.address || SITE.city}
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a> · {SITE.address || SITE.city}
         </p>
         <LegalLinks />
       </footer>

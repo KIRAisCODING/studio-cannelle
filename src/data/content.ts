@@ -14,7 +14,7 @@ export const SOCIAL_LINKS = [
 ];
 
 export const ASSETS = {
-  star: '/assets/images/star.png',
+  star: '/assets/images/star.webp',
   couponMark: '/assets/images/coupon-mark.png',
   phil: [
     '/assets/images/phil-1.jpg',
@@ -198,11 +198,4 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
   { num: '07', value: 'Something else', meta: 'TELL US THE RECIPE' },
 ];
 
-export const openMailto = (subject: string, body?: string) => {
-  window.location.href =
-    'mailto:' +
-    SITE.email +
-    '?subject=' +
-    encodeURIComponent(subject) +
-    (body ? '&body=' + encodeURIComponent(body) : '');
-};
+export const mailtoHref = (subject: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}`;

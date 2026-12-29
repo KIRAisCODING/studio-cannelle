@@ -2,7 +2,7 @@
  * Analytics, off until two things are true: a provider and ID are configured, and the visitor has
  * said yes. Nothing is requested from the provider before then, and no personal details are sent.
  */
-import { ANALYTICS } from '../config/site';
+import { ANALYTICS, SITE } from '../config/site';
 
 type Props = Record<string, string>;
 type Win = Window & {
@@ -15,6 +15,9 @@ type Win = Window & {
 
 export const analyticsConfigured = () =>
   ANALYTICS.provider === 'debug' || (['ga4', 'plausible'].includes(ANALYTICS.provider) && !!ANALYTICS.id);
+
+/** Set in the visitor's tab by a successful enquiry, spent by the thank-you page. */
+export const LEAD_MARK = 'sc-lead';
 
 let on = false;
 let loaded = false;
@@ -46,8 +49,14 @@ export function trackPage() {
   else track('page_view', { page_location: location, page_title: document.title });
 }
 
+/** Visits to localhost, staging and previews are never sent to a real analytics account. */
+const onLiveSite = () => {
+  const bare = (host: string) => host.replace(/^www\./, '');
+  return ANALYTICS.provider === 'debug' || bare(window.location.hostname) === bare(new URL(SITE.url).hostname);
+};
+
 export function setAnalytics(allowed: boolean) {
-  if (!analyticsConfigured()) return;
+  if (!analyticsConfigured() || !onLiveSite()) return;
   const w = window as unknown as Win;
   on = allowed;
   if (ANALYTICS.provider === 'ga4') w[`ga-disable-${ANALYTICS.id}`] = !allowed;
@@ -73,7 +82,9 @@ export function setAnalytics(allowed: boolean) {
         w.dataLayer!.push(arguments);
       };
       w.gtag('js', new Date());
-      w.gtag('config', ANALYTICS.id, { send_page_view: false });
+      /* The address without its query string, so nothing typed into a link is ever sent. */
+      const page_location = window.location.origin + window.location.pathname;
+      w.gtag('config', ANALYTICS.id, { send_page_view: false, page_location });
       addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ANALYTICS.id)}`);
     } else if (ANALYTICS.provider === 'plausible') {
       const queue = (...args: unknown[]) => void (queue.q ??= [] as unknown[]).push(args);

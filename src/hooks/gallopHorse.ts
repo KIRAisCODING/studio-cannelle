@@ -3,6 +3,8 @@
  * (near-black on transparency), drawn to one canvas. Scroll position alone picks the frame.
  */
 
+import { whenSettled } from '../lib/whenSettled';
+
 export const FRAME_WIDTH = 624;
 export const FRAME_HEIGHT = 420;
 
@@ -53,10 +55,14 @@ export function createGallopHorse() {
     frames[i] = img;
   };
 
-  if (reduce) load(STILL);
-  else for (let i = 0; i < FRAME_COUNT; i += step) load(i);
+  /* The horse is off screen until the first scroll, so its frames wait for the first screen. */
+  const cancel = whenSettled(() => {
+    if (reduce) load(STILL);
+    else for (let i = 0; i < FRAME_COUNT; i += step) load(i);
+  });
 
   return {
+    destroy: cancel,
     /** Call with the timeline's time; scrolling back runs the same frames in reverse. */
     update(time: number) {
       const progress = Math.max(0, Math.min(1, (time - FROM) / (TO - FROM)));

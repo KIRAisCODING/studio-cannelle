@@ -1,23 +1,25 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { track } from '../../lib/analytics';
+import { LEAD_MARK, track } from '../../lib/analytics';
 import { ASSETS } from '../../data/content';
 
-/** Counts the enquiry once, and gives the star a spin when it is pressed. */
+/** Counts the lead once, and gives the star a spin when it is pressed. */
 export function ThankYouStar() {
   const [turns, setTurns] = useState(1);
 
   useEffect(() => {
     /* After the consent component has had the chance to switch analytics on. */
     const id = window.setTimeout(() => {
+      /* The form leaves this mark only when the server accepted an enquiry. Taking it away here
+         means a reload, or a visit by address, is never counted as a lead. */
       try {
-        if (sessionStorage.getItem('sc-counted')) return;
-        sessionStorage.setItem('sc-counted', '1');
+        if (!sessionStorage.getItem(LEAD_MARK)) return;
+        sessionStorage.removeItem(LEAD_MARK);
       } catch {
-        /* Storage blocked: count it anyway. */
+        return;
       }
-      track('enquiry_submitted');
+      track('generate_lead');
     }, 0);
     return () => clearTimeout(id);
   }, []);

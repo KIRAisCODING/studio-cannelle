@@ -67,7 +67,7 @@ export function Stage() {
       <Navigation />
       <div id="veil" style={{ '--b': '0px' } as CSSProperties} />
       <div id="star">
-        <img src={ASSETS.star} alt="" />
+        <img src={ASSETS.star} alt="" fetchPriority="high" />
       </div>
       <div id="cur" style={{ '--cc': 'rgb(5,5,5)' } as CSSProperties} />
     </main>

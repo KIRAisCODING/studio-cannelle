@@ -300,8 +300,11 @@ export function useStudioExperience(
       const Y = window.innerHeight;
       const { K0, K1, K2, K3, K4, K5, K6, P } = starPositions();
 
-      gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 0, ...P(K0) });
-      gsap.to(star, { opacity: 1, duration: 1.4, delay: 0.3 });
+      /* The stylesheet has been fading the star in; carry on from wherever it has got to. */
+      const shown = +getComputedStyle(star).opacity;
+      star.dataset.on = '';
+      gsap.set(star, { xPercent: -50, yPercent: -50, opacity: shown, ...P(K0) });
+      gsap.to(star, { opacity: 1, duration: 1.4 * (1 - shown), delay: shown ? 0 : 0.3 });
       gsap.set('.nm .w i', { opacity: 1, yPercent: 115 });
       gsap.set('#hero .l1 span,#hero .l2 span', { opacity: 1, yPercent: 120 });
       gsap.set(nav, { opacity: 1, yPercent: 500 });
@@ -566,6 +569,7 @@ export function useStudioExperience(
       gsap.set('#phil .h2,#proc .h2', { rotationX: 0 });
       const { K1, K2, K3, K4, K5, K6, P } = starPositions();
       scene.r = 1;
+      star.dataset.on = '';
       gsap.set(star, { xPercent: -50, yPercent: -50, opacity: 1, ...P(K2) });
       /* No flights: the same star fades out in one place and in at the next. */
       const move = (k: typeof K1, t: number) =>
@@ -833,6 +837,7 @@ export function useStudioExperience(
       gsap.ticker.remove(flipTicker);
       gsap.ticker.remove(footerTicker);
       footer.destroy();
+      horse.destroy();
       ctx.revert();
       if (tl) {
         if (tl.scrollTrigger) tl.scrollTrigger.kill();

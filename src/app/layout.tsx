@@ -13,7 +13,7 @@ const interTight = Inter_Tight({
 });
 const poppins = Poppins({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-poppins',
 });
 const dmMono = DM_Mono({
@@ -22,8 +22,17 @@ const dmMono = DM_Mono({
   variable: '--font-dm-mono',
 });
 
-/* Without a configured domain Next.js falls back to the address it is running on. */
-export const metadata: Metadata = SITE.url ? { metadataBase: new URL(SITE.url) } : {};
+/* Search Console and Bing are verified by DNS; these tags are the fallback, set only if used. */
+const google = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+const bing = process.env.BING_SITE_VERIFICATION?.trim();
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  verification: {
+    ...(google ? { google } : {}),
+    ...(bing ? { other: { 'msvalidate.01': bing } } : {}),
+  },
+};
 
 export const viewport: Viewport = {
   width: 'device-width',

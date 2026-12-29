@@ -1,20 +1,24 @@
+import { JsonLd } from '../../components/site/JsonLd';
 import { PHILOSOPHY_STOPS } from '../../components/philosophy/stops';
 import { PageShell } from '../../components/site/PageShell';
 import { INTRO_TEXT, PROCESS_STEPS } from '../../data/content';
 import { pageMetadata } from '../../lib/metadata';
 
-export const metadata = pageMetadata({
-  title: 'About StudioCannelle — Independent Creative Studio',
+const PAGE = {
+  path: '/studio',
+  name: 'About StudioCannelle — Independent Creative Studio',
   description:
     'Meet StudioCannelle, a creative studio in Mumbai. What we believe about brands, and the four steps we take from the first conversation to launch.',
-  path: '/studio',
-});
+};
+
+export const metadata = pageMetadata({ title: PAGE.name, description: PAGE.description, path: PAGE.path });
 
 const intro = INTRO_TEXT.replace(/ \{\d\}/g, '');
 
 export default function StudioPage() {
   return (
     <PageShell current="STUDIO">
+      <JsonLd {...PAGE} type="AboutPage" crumb="Studio" />
       <div className="lede">
         <h1>The studio</h1>
         <p>{intro}</p>

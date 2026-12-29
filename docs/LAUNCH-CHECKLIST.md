@@ -7,8 +7,8 @@ values are written into the build, so rebuild and redeploy after changing one.
 
 | Item | Where it goes | Until then |
 | --- | --- | --- |
-| Production domain | `NEXT_PUBLIC_SITE_URL` | No canonical tags, empty sitemap, no sitemap line in robots.txt |
-| Which email is correct: `studio@cannelle.xyz` or `hello@studiocannelle.com` | `NEXT_PUBLIC_CONTACT_EMAIL` | `studio@cannelle.xyz` is used everywhere |
+| Apex or `www` as the canonical host | `NEXT_PUBLIC_SITE_URL` | `https://studiocannelle.xyz` is used |
+| Confirmation that mail to `contact@studiocannelle.xyz` is delivered | Cloudflare Email Routing | The address is shown, delivery is untested |
 | Studio address, or approval to show only "Mumbai, India" | `NEXT_PUBLIC_STUDIO_ADDRESS` | "Mumbai, India" is shown |
 | Social profile links | `SOCIAL_LINKS` in `src/data/content.ts` | Names show in the home footer without links |
 | Legal business name and type | `LEGAL_ENTITY_NAME` | Placeholder in the drafts |
@@ -33,7 +33,8 @@ values are written into the build, so rebuild and redeploy after changing one.
    cookies on the live site and confirm events arrive. For GA4, turn off the Enhanced measurement
    option "Page changes based on browser history events". For Plausible, compare the script in
    `src/lib/analytics.ts` with the snippet your account shows. Events sent: `page_view`,
-   `cta_click`, `enquiry_submitted`.
+   `cta_click`, `phone_click`, `email_click`, `whatsapp_click`, `instagram_click`, `portfolio_view`,
+   `generate_lead`.
 5. **Legal review.** Have a lawyer review `/privacy` and `/terms`, fill the placeholders, then set
    `NEXT_PUBLIC_LEGAL_REVIEWED=true`. That removes the draft notice, allows indexing and adds both
    pages to the sitemap.

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { ASSETS, openMailto } from '../data/content';
+import { ASSETS, mailtoHref } from '../data/content';
 
 export function ReferralSection() {
   const [torn, setTorn] = useState(false);
@@ -19,11 +19,8 @@ export function ReferralSection() {
     timerRef.current = setTimeout(() => setTorn(false), 2400);
   };
 
-  const handleRefer = (e: MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    openMailto('Referral — Studio Cannelle');
-  };
+  /* A real mail link; the click just must not also tear the coupon. */
+  const handleRefer = (e: MouseEvent) => e.stopPropagation();
 
   return (
     <section className="sec" id="ref">
@@ -38,8 +35,8 @@ export function ReferralSection() {
             <span>COUPON</span>
             <span>TYPE #232-A-REFER</span>
           </div>
-          <h5>10%</h5>
-          <h6>Off for each referral</h6>
+          <p className="off">10%</p>
+          <p className="per">Off for each referral</p>
           <ol>
             <li>
               <b>01</b>Refer a brand you believe in
@@ -52,14 +49,14 @@ export function ReferralSection() {
             </li>
           </ol>
           <div className="bar" />
-          <a href="#" id="refer" data-c="SEND" onClick={handleRefer}>
+          <a href={mailtoHref('Referral — Studio Cannelle')} id="refer" data-c="SEND" onClick={handleRefer}>
             REFER A BRAND →
           </a>
         </div>
         <span className="rip">RIP HERE</span>
       </div>
       <div className="rt2">
-        <h3>For Brands</h3>
+        <h2>For Brands</h2>
         <p>
           Design &amp; Development for daring brands who seek something beyond
           extraordinary
