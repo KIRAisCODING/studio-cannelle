@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { SITE } from '../../config/site';
-import { NAV_ITEMS, navHref } from '../../data/content';
+import { Navigation } from '../Navigation';
 import { LegalLinks } from './LegalLinks';
 import { SiteCursor } from './SiteCursor';
 import { StickyCta } from './StickyCta';
@@ -12,13 +12,7 @@ export function PageShell({ children, current, sticky = true }: { children: Reac
     <div className={`page${sticky ? ' hasSticky' : ''}`}>
       <a className="skip" href="#content">Skip to content</a>
       <Wordmark />
-      <nav className="pageNav" aria-label="Main">
-        {NAV_ITEMS.map((item) => (
-          <a key={item} href={navHref(item)} aria-current={current === item ? 'page' : undefined}>
-            {item}
-          </a>
-        ))}
-      </nav>
+      <Navigation current={current} className="siteNav" />
       <main id="content">{children}</main>
       <footer className="pageFoot">
         <p>

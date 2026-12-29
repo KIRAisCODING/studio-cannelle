@@ -39,7 +39,7 @@ export interface Service {
   /** One line under the title on /services. */
   blurb: string;
   items: string[];
-  /** Hover visual and its pixel size. Automation has none until there is real work to show. */
+  /** Hover visual and its pixel size, where there is work to show. */
   image?: { src: string; width: number; height: number; alt: string };
 }
 
@@ -122,17 +122,6 @@ export const SERVICES: Service[] = [
       'Box and Pouch Design',
       'Print-ready Artwork',
       'Product Mockups',
-    ],
-  },
-  {
-    title: 'Automation',
-    blurb: 'Intelligent digital workflows and systems that take the busywork off your team.',
-    items: [
-      'Workflow Automation',
-      'AI-Powered Integrations',
-      'Business Process Automation',
-      'API & Platform Integrations',
-      'Custom Digital Workflows',
     ],
   },
 ];

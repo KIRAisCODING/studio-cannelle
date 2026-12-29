@@ -1,7 +1,9 @@
 import { JsonLd } from '../../components/site/JsonLd';
+import { Navigation } from '../../components/Navigation';
 import { ServiceRowsActivator } from '../../components/ServiceRowsActivator';
 import { ServicesHeadline } from '../../components/ServicesHeadline';
 import { LegalLinks } from '../../components/site/LegalLinks';
+import { SiteCursor } from '../../components/site/SiteCursor';
 import { StickyCta } from '../../components/site/StickyCta';
 import { pageMetadata } from '../../lib/metadata';
 import { ASSETS, SERVICES, TAG_WORDS } from '../../data/content';
@@ -10,7 +12,7 @@ const PAGE = {
   path: '/services',
   name: 'Branding & Digital Experiences — StudioCannelle',
   description:
-    'Creative direction, branding, UI/UX and website design, content, packaging design and automation. See what StudioCannelle can make for your brand.',
+    'Creative direction, branding, UI/UX and website design, content and packaging design. See what StudioCannelle can make for your brand.',
 };
 
 export const metadata = pageMetadata({ title: PAGE.name, description: PAGE.description, path: PAGE.path });
@@ -73,6 +75,8 @@ export default function ServicesPage() {
         <LegalLinks />
       </footer>
       <StickyCta />
+      <Navigation current="SERVICES" className="siteNav" />
+      <SiteCursor />
     </main>
   );
 }

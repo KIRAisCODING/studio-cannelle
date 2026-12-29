@@ -18,7 +18,7 @@ export default function TermsPage() {
       title="Terms & Conditions"
       intro={`These terms set out how ${LEGAL.entity}, trading as StudioCannelle (“the studio”), works with its clients. A signed proposal or agreement takes priority where it says something different.`}
       clauses={[
-        { title: 'Services', body: p('Creative direction, branding, UI/UX and website design and development, content, packaging design and automation. The exact scope, deliverables and timeline for a project are set out in its proposal.') },
+        { title: 'Services', body: p('Creative direction, branding, UI/UX and website design and development, content and packaging design. The exact scope, deliverables and timeline for a project are set out in its proposal.') },
         { title: 'Proposals and acceptance', body: p('Work begins once the proposal has been accepted in writing and any deposit has been received. Proposals are valid for [TO BE CONFIRMED: number of days].') },
         { title: 'Fees, invoices and payment', body: p('Fees are stated in the proposal. Invoices are due within [TO BE CONFIRMED: payment period]. Taxes are added where they apply. Late payment: [TO BE CONFIRMED].') },
         { title: 'Deposits and milestones', body: p('A deposit of [TO BE CONFIRMED: percentage] is due before work starts, with further payments at the milestones in the proposal. Whether a deposit is refundable: [TO BE CONFIRMED].') },
