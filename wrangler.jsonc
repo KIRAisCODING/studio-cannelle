@@ -1,0 +1,12 @@
+/* Cloudflare Workers settings. "name" must match the Worker's name in the dashboard. */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "studio-cannelle",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Keeps variables and secrets set in the dashboard when a new version is deployed.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
