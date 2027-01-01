@@ -25,3 +25,8 @@ Studio Cannelle (3).html
 # Local configuration and keys
 .env*
 !.env.example
+
+# Cloudflare build output and local secrets
+.open-next/
+.wrangler/
+.dev.vars
